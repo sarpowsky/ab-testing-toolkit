@@ -19,16 +19,23 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Information Analysis",
 ]
 dependencies = [
-  "numpy>=2.0,<3",
-  "scipy>=1.14,<2",
-  "statsmodels>=0.14,<1",
-  "pandas>=2.2,<4",
+  "numpy==2.5.5",
+  "scipy==1.18.1",
+  "statsmodels==0.15.0",
+  "pandas==3.1.2",
 ]
 
 [project.optional-dependencies]
-app = ["streamlit>=1.40,<2", "matplotlib>=3.9,<4"]
-dev = ["pytest>=8.3,<9", "ruff>=0.8,<1", "pyyaml>=6.0,<7", "matplotlib>=3.9,<4", "streamlit>=1.40,<2"]
-viz = ["matplotlib>=3.9,<4"]
+app = ["streamlit==1.68.0", "matplotlib==3.11.2"]
+dev = [
+  "pytest==9.2.0",
+  "ruff==0.17.8",
+  "pyyaml==6.0.5",
+  "matplotlib==3.11.2",
+  "streamlit==1.68.0",
+  "requests==2.34.2",
+]
+viz = ["matplotlib==3.11.2"]
 
 [project.scripts]
 experimentkit = "experimentkit.__main__:main"

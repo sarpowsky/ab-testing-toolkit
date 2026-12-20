@@ -244,7 +244,6 @@ def build_recommendation(
         m for m in primary_retention if metrics[m]["diff"] > 0 and metrics[m]["reject_holm"]
     ]
     all_non_negative = all(metrics[m]["diff"] >= 0 for m in primary_retention)
-    ship = bool((not harm_metrics) and (not gain_metrics) is False and all_non_negative)
     ship = bool((not harm_metrics) and bool(gain_metrics) and all_non_negative)
     rule = (
         "Ship treatment only if no primary retention metric shows statistically "
@@ -271,16 +270,22 @@ def build_recommendation(
         )
     else:
         if harm_metrics:
-            harm_text = "; ".join(f"{m} {_fmt(metrics[m])}" for m in harm_metrics)
+            harm_text = "; ".join(
+                f"{m} {metrics[m]['diff_pp']:+.2f} pp (Holm p={metrics[m]['p_holm']:.4f})"
+                for m in harm_metrics
+            )
+            other_metrics = [m for m in primary_retention if m not in harm_metrics]
+            other_text = ""
+            if other_metrics:
+                other_text = " Other primary retention metric(s): " + "; ".join(
+                    f"{m} {metrics[m]['diff_pp']:+.2f} pp (Holm p={metrics[m]['p_holm']:.4f})"
+                    for m in other_metrics
+                ) + "."
             head = (
-                f"Do not ship {treatment}; keep the gate at level 30 ({control}). "
-                f"Moving the gate to level 40 shows statistically significant harm after "
-                f"Holm correction across the three-metric family on: {harm_text}. "
-                f"1-day retention changed by {r1['diff_pp']:+.2f} pp "
-                f"(Holm p={r1['p_holm']:.4f}), and 7-day retention changed by "
-                f"{r7['diff_pp']:+.2f} pp (Holm p={r7['p_holm']:.4f}). "
-                "The sign of the retention effects and the robustness checks support "
-                "keeping the current gate at level 30."
+                f"Do not ship {treatment} based on this readout; keep the current gate at "
+                f"level 30 ({control}). After Holm correction across the three-metric family, "
+                f"{harm_text} shows statistically significant harm to retention.{other_text} "
+                "The negative retention point estimates support keeping the current gate."
             )
         else:
             head = (
@@ -292,16 +297,16 @@ def build_recommendation(
     caveats: list[str] = []
     if srm_block["srm_detected"]:
         caveat_sentence = (
-            f"SRM caveat: the allocation check flags a sample-ratio mismatch "
+            f"SRM caveat (recommendation is conditional on an assignment/logging audit): "
+            f"the allocation check flags a sample-ratio mismatch "
             f"(chi-square={srm_block['chi2_stat']:.2f}, p={srm_block['p_value']:.4f}; "
             f"observed {srm_block['labels'][1]} share "
             f"{srm_block['observed_proportions'][1]*100:.3f}% vs expected "
             f"{srm_block['expected_ratios'][1]*100:.1f}%, a "
             f"{srm_block['max_arm_share_deviation_pp']:.3f} pp arm-share deviation). "
-            "The imbalance is small but statistically detectable, so before any final "
-            "product decision we recommend auditing assignment/logging pipelines and, "
-            "if the decision is close, re-running the experiment; the direction of the "
-            "retention result is treated with this caveat."
+            "The imbalance is small but statistically detectable; audit assignment/logging "
+            "pipelines before acting on this result, and re-run the experiment if the audit "
+            "finds a problem."
         )
     else:
         caveat_sentence = (
@@ -335,6 +340,7 @@ def build_recommendation(
         "gain_metrics": gain_metrics,
         "all_primary_retention_non_negative": bool(all_non_negative),
         "srm_flagged": bool(srm_block["srm_detected"]),
+        "conditional_on_srm_audit": bool(srm_block["srm_detected"]),
     }
     return recommendation, decision, caveats
 

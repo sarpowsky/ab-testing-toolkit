@@ -27,3 +27,5 @@ jobs:
         run: pytest -q -m "not slow"
       - name: Import smoke test
         run: python -c "import experimentkit; print(experimentkit.__version__)"
+      - name: Reduced-rep validation smoke (--fast)
+        run: python scripts/run_validation.py --fast --out /tmp/mc_fast.json --no-figures
