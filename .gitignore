@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Env / secrets
+.env
+.env.*
+*.pem
+
+# Raw datasets (downloaded via script; checksum recorded in data/manifest.json)
+data/*.csv
+data/*.zip
+data/raw/
+!data/manifest.json
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Streamlit
+.streamlit/secrets.toml
