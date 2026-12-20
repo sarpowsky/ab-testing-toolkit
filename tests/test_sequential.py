@@ -110,6 +110,19 @@ def test_analyze_interim_validation():
         sequential.analyze_interim(look_index=0, boundaries=b)
     with pytest.raises(ValueError):
         sequential.analyze_interim(z_stat=1.0, look_index=0, n_looks=0)
+    # Total number of looks cannot be inferred from look_index alone.
+    with pytest.raises(ValueError):
+        sequential.analyze_interim(z_stat=2.0, look_index=2)
+
+
+def test_boundaries_to_dict_and_crossing_not_tautological():
+    b = sequential.sequential_boundaries(4, alpha=0.05, spending="obf")
+    d = b.to_dict()
+    assert len(d["boundary_z"]) == 4
+    assert d["crossing_probability"][-1] == pytest.approx(0.05, abs=0.006)
+    # Crossing probability is independently calibrated from the barriers.
+    manual = sequential.boundary_crossing_probability(b.boundary_z)
+    assert d["crossing_probability"][-1] == pytest.approx(manual, abs=2e-4)
 
 
 @pytest.mark.slow

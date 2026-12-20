@@ -133,6 +133,14 @@ def test_recommend_and_validation():
     assert rec2.decision == "keep_control"
     rec3 = bayesian.recommend(0.99, 0.5, threshold=0.95, max_expected_loss=0.01)
     assert rec3.decision == "keep_control"
+    # Zero sample SD with a proper prior should concentrate at the observed mean.
+    degenerate = bayesian.bayes_normal_from_summary(
+        5.0, 0.0, 100, 3.0, 0.0, 100, prior_mu=0.0, prior_sd=1.0, n_draws=1000, seed=1
+    )
+    assert degenerate.posterior_mean_treatment == 5.0
+    assert degenerate.posterior_sd_treatment == 0.0
+    assert degenerate.diff_mean == 2.0
+    assert degenerate.probability_treat_better == 1.0
     with pytest.raises(ValueError):
         bayesian.bayes_binary(10, 5, 1, 100)
     with pytest.raises(ValueError):

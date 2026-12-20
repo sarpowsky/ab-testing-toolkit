@@ -318,12 +318,12 @@ def bayes_normal_from_summary(
         raise ValueError("n_draws must be at least 1000")
 
     def posterior(mean: float, sd: float, n: int) -> tuple[float, float]:
-        if prior_sd is None:
-            return float(mean), float(sd**2 / n)
+        if prior_sd is None or sd == 0.0:
+            # Flat prior, or zero sampling variance: posterior concentrates at
+            # the observed mean with zero variance (likelihood dominates prior).
+            return float(mean), (0.0 if sd == 0.0 else float(sd**2 / n))
         prior_prec = 1.0 / prior_sd**2
-        data_prec = n / sd**2 if sd > 0 else float("inf")
-        if not np.isfinite(data_prec):
-            return float(prior_mu), float(prior_sd**2)
+        data_prec = n / sd**2
         prec = prior_prec + data_prec
         post_var = 1.0 / prec
         post_mean = post_var * (prior_mu * prior_prec + n * mean / sd**2)

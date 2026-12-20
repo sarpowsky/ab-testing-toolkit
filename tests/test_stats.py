@@ -92,6 +92,47 @@ def test_bootstrap_ci_two_samples_difference():
     assert res.ci_lower > 0.5
 
 
+def test_hodges_lehmann_matches_bruteforce_and_scales():
+    rng = np.random.default_rng(21)
+    y_t = rng.normal(1.0, 1.0, size=60)
+    y_c = rng.normal(0.0, 1.0, size=50)
+    shift, lo, hi = stats.hodges_lehmann_shift(y_t, y_c, alpha=0.05)
+    diffs = np.sort((y_t[:, None] - y_c[None, :]).ravel())
+    total = diffs.size
+    if total % 2 == 1:
+        expected = diffs[total // 2]
+    else:
+        expected = 0.5 * (diffs[total // 2 - 1] + diffs[total // 2])
+    assert shift == pytest.approx(expected, abs=1e-8)
+    assert lo <= shift <= hi
+    # Large-sample call should be fast and O(n) memory (no pairwise matrix).
+    big_t = rng.normal(0.05, 1.0, size=5000)
+    big_c = rng.normal(0.0, 1.0, size=5000)
+    shift_big, lo_big, hi_big = stats.hodges_lehmann_shift(big_t, big_c)
+    assert lo_big < shift_big < hi_big
+    assert abs(shift_big - 0.05) < 0.08
+
+
+def test_zero_se_constant_arms_gives_extreme_p_value():
+    res = stats.two_sample_mean_test([1.0, 1.0, 1.0], [2.0, 2.0, 2.0])
+    assert res.se == 0.0
+    assert res.diff == -1.0
+    assert res.p_value == 0.0
+    same = stats.two_sample_mean_test([1.0, 1.0], [1.0, 1.0])
+    assert same.p_value == 1.0
+
+
+def test_power_for_observed():
+    r = stats.power_for_observed(effect=0.2, se=0.05, alpha=0.05)
+    assert r.z_stat == pytest.approx(4.0)
+    assert r.significant and r.p_value < 1e-4
+    assert r.achieved_power > 0.95
+    g = stats.power_for_observed(effect=0.2, se=0.05, alternative="greater")
+    assert g.significant and g.p_value == pytest.approx(sps.norm.sf(4.0))
+    with pytest.raises(ValueError):
+        stats.power_for_observed(0.2, 0.0)
+
+
 def test_to_dict_json_serialisable():
     res = stats.two_proportion_test(10, 100, 5, 100)
     d = res.to_dict()

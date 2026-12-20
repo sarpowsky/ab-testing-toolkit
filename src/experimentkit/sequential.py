@@ -63,7 +63,7 @@ __all__ = [
 
 
 @dataclass
-class SequentialBoundaries:
+class SequentialBoundaries(BaseResult):
     """Group-sequential two-sided boundaries at each interim look.
 
     Attributes
@@ -342,9 +342,12 @@ def sequential_boundaries(
         if not np.isclose(t_arr[-1], 1.0):
             raise ValueError("last information fraction must equal 1")
     spent = np.asarray(alpha_spent(t_arr, alpha=alpha, spending=spending), dtype=float)
-    boundaries, crossing = _compute_boundaries_z(
+    boundaries, _ = _compute_boundaries_z(
         t_arr, alpha, spending, grid_size=grid_size, limit=limit
     )
+    # Verify calibration by an independent crossing-probability pass over the
+    # computed barriers (not merely echoing the spending targets).
+    crossing = _crossing_probability_curve(boundaries, t_arr, grid_size, limit)
     increments = np.diff(np.concatenate([[0.0], spent]))
     boundary_p = [float(2 * stats.norm.sf(b)) if np.isfinite(b) else 0.0 for b in boundaries]
     return SequentialBoundaries(
@@ -360,6 +363,49 @@ def sequential_boundaries(
     )
 
 
+def _crossing_probability_curve(
+    boundaries_z: Sequence[float],
+    t_arr: np.ndarray,
+    grid_size: int,
+    limit: float | None,
+) -> list[float]:
+    """Cumulative H0 crossing probabilities by look for fixed z barriers."""
+    b_arr = np.asarray(boundaries_z, dtype=float)
+    k = len(b_arr)
+    if limit is None:
+        limit = float(min(50.0, max(10.0, float(np.max(b_arr)) + 4.0)))
+    z, h = _integration_grid(limit, grid_size)
+    survival_prev = 1.0
+    crossing = 0.0
+    cumulative: list[float] = []
+    f_prev: np.ndarray | None = None
+    for i in range(k):
+        if i == 0:
+            g = stats.norm.pdf(z)
+            g = g / np.trapezoid(g, z)
+        else:
+            r = float(np.sqrt(t_arr[i - 1] / t_arr[i]))
+            s = float(np.sqrt(max(1.0 - t_arr[i - 1] / t_arr[i], 0.0)))
+            if s <= 1e-12:
+                g = f_prev.copy()
+            else:
+                g = _propagate(f_prev, z, h, r, s)
+                area = np.trapezoid(g, z)
+                if area > 0:
+                    g = g * (survival_prev / area)
+        cum = np.concatenate([[0.0], np.cumsum(0.5 * (g[1:] + g[:-1]) * np.diff(z))])
+        inside = float(np.interp(b_arr[i], z, cum) - np.interp(-b_arr[i], z, cum))
+        inside = min(max(inside, 0.0), survival_prev)
+        crossing += max(survival_prev - inside, 0.0)
+        cumulative.append(float(min(max(crossing, 0.0), 1.0)))
+        survival_prev = inside
+        f_prev = np.where(np.abs(z) < b_arr[i], g, 0.0)
+        area = np.trapezoid(f_prev, z)
+        if area > 0:
+            f_prev = f_prev * (inside / area)
+    return cumulative
+
+
 def boundary_crossing_probability(
     boundaries_z: Sequence[float],
     t: Sequence[float] | None = None,
@@ -369,9 +415,8 @@ def boundary_crossing_probability(
     """Probability that a Brownian z-process ever crosses given two-sided bars.
 
     Computes ``P(∃k : |Z_k| >= b_k)`` under H0 with ``Cov(Z_j, Z_k) = sqrt(t_j/t_k)``
-    using the same deterministic recursive integration as
-    :func:`sequential_boundaries`.  Useful for calibrating fixed and naive
-    peeking rules and for tests.
+    using deterministic recursive numerical integration.  Useful for
+    calibrating fixed and naive peeking rules and for tests.
     """
     b_arr = np.asarray(boundaries_z, dtype=float)
     if b_arr.ndim != 1 or len(b_arr) == 0:
@@ -389,38 +434,7 @@ def boundary_crossing_probability(
             raise ValueError("t must be strictly increasing in (0, 1]")
         if not np.isclose(t_arr[-1], 1.0):
             raise ValueError("last information fraction must equal 1")
-    if limit is None:
-        limit = float(min(50.0, max(10.0, float(np.max(b_arr)) + 4.0)))
-    z, h = _integration_grid(limit, grid_size)
-    survival_prev = 1.0
-    crossing = 0.0
-    f_prev: np.ndarray | None = None
-    for i in range(k):
-        if i == 0:
-            g = stats.norm.pdf(z)
-            g = g / np.trapezoid(g, z)
-        else:
-            r = float(np.sqrt(t_arr[i - 1] / t_arr[i]))
-            s = float(np.sqrt(max(1.0 - t_arr[i - 1] / t_arr[i], 0.0)))
-            if s <= 1e-12:
-                g = f_prev.copy()
-            else:
-                g = _propagate(f_prev, z, h, r, s)
-                area = np.trapezoid(g, z)
-                if area > 0:
-                    g = g * (survival_prev / area)
-        cum = np.concatenate([[0.0], np.cumsum(0.5 * (g[1:] + g[:-1]) * np.diff(z))])
-        inside = float(
-            np.interp(b_arr[i], z, cum) - np.interp(-b_arr[i], z, cum)
-        )
-        inside = min(max(inside, 0.0), survival_prev)
-        crossing += max(survival_prev - inside, 0.0)
-        survival_prev = inside
-        f_prev = np.where(np.abs(z) < b_arr[i], g, 0.0)
-        area = np.trapezoid(f_prev, z)
-        if area > 0:
-            f_prev = f_prev * (inside / area)
-    return float(min(max(crossing, 0.0), 1.0))
+    return float(_crossing_probability_curve(b_arr, t_arr, grid_size, limit)[-1])
 
 
 def always_peek_false_positive_rate(n_looks: int, alpha: float = 0.05) -> float:
@@ -458,8 +472,8 @@ def analyze_interim(
     look_index : int, default 0
         0-based index of the current look (0 = first interim analysis).
     boundaries : SequentialBoundaries, optional
-        Precomputed schedule.  If omitted, generated from ``n_looks`` (or
-        ``look_index + 1``), ``alpha`` and ``spending``.
+        Precomputed schedule.  If omitted, ``n_looks`` is required and the
+        schedule is generated from ``n_looks``, ``alpha`` and ``spending``.
     alpha : float, default 0.05
         Used only when ``boundaries`` is omitted.
     spending : str, default 'obf'
@@ -474,8 +488,12 @@ def analyze_interim(
         boundary in z and p units, and cumulative alpha spent at this look.
     """
     if boundaries is None:
-        k = int(n_looks) if n_looks is not None else look_index + 1
-        boundaries = sequential_boundaries(k, alpha=alpha, spending=spending)
+        if n_looks is None:
+            raise ValueError(
+                "provide precomputed boundaries or n_looks when boundaries is omitted "
+                "(the total number of planned looks cannot be inferred from look_index)"
+            )
+        boundaries = sequential_boundaries(int(n_looks), alpha=alpha, spending=spending)
     if z_stat is None:
         if effect is None or se is None:
             raise ValueError("provide z_stat or both effect and se")

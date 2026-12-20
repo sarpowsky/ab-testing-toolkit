@@ -90,6 +90,24 @@ def test_simulate_power_close_to_achieved():
     assert abs(emp - planned.achieved_power) < 0.05
 
 
+def test_one_sided_direction_validation():
+    # One-sided planning requires effect pointing in the tested direction.
+    less = power.power_two_means(-0.5, 1.0, power=0.8, alternative="less")
+    greater = power.power_two_means(0.5, 1.0, power=0.8, alternative="greater")
+    assert less.n_per_arm == greater.n_per_arm
+    with pytest.raises(ValueError):
+        power.power_two_means(-0.5, 1.0, alternative="greater")
+    with pytest.raises(ValueError):
+        power.power_two_means(0.5, 1.0, alternative="less")
+    less_p = power.power_two_proportions(0.2, 0.18, alternative="less")
+    greater_p = power.power_two_proportions(0.2, 0.22, alternative="greater")
+    assert less_p.n_per_arm > 0 and greater_p.n_per_arm > 0
+    with pytest.raises(ValueError):
+        power.power_two_proportions(0.2, 0.18, alternative="greater")
+    with pytest.raises(ValueError):
+        power.power_two_proportions(0.2, 0.22, alternative="less")
+
+
 def test_invalid_inputs_raise():
     with pytest.raises(ValueError):
         power.power_two_means(0.0, 1.0)
