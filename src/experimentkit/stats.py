@@ -25,6 +25,8 @@ __all__ = [
     "two_proportion_test",
     "two_sample_mean_test",
     "bootstrap_ci",
+    "ObservedPowerResult",
+    "power_for_observed",
 ]
 
 
@@ -279,7 +281,11 @@ def two_sample_mean_test(
             df = float((a + b) ** 2 / (a**2 / (n_t - 1) + b**2 / (n_c - 1)))
 
     if se == 0.0:
-        t_stat, p_value = 0.0, 1.0
+        if diff == 0.0:
+            t_stat, p_value = 0.0, 1.0
+        else:
+            t_stat = float(np.sign(diff) * np.inf)
+            p_value = 0.0
     else:
         t_stat = float(diff / se)
         p_value = float(2 * stats.t.sf(abs(t_stat), df))
@@ -330,31 +336,76 @@ def two_sample_mean_test(
     )
 
 
+def _count_pairs_le(
+    sorted_t: np.ndarray, sorted_c: np.ndarray, d: float
+) -> int:
+    """Count pairs ``(i, j)`` with ``t_i − c_j <= d`` in O(n_c log n_t)."""
+    return int(np.searchsorted(sorted_t, sorted_c + d, side="right").sum())
+
+
+def _pairwise_diff_order_stat(
+    sorted_t: np.ndarray, sorted_c: np.ndarray, k: int
+) -> float:
+    """Return the ``k``-th smallest pairwise difference ``t_i − c_j`` (1-based).
+
+    Uses binary search over the difference value with O(n log n) counting per
+    iteration, so memory is O(n_t + n_c) instead of the O(n_t n_c) matrix of
+    all pairwise differences.  Ties return the common difference value.
+    """
+    lo = float(sorted_t[0] - sorted_c[-1])
+    hi = float(sorted_t[-1] - sorted_c[0])
+    if k <= 1:
+        return lo
+    if k >= sorted_t.size * sorted_c.size:
+        return hi
+    for _ in range(100):
+        mid = 0.5 * (lo + hi)
+        if _count_pairs_le(sorted_t, sorted_c, mid) >= k:
+            hi = mid
+        else:
+            lo = mid
+        if hi - lo <= 1e-12 * max(1.0, abs(lo), abs(hi)):
+            break
+    return float(hi)
+
+
 def hodges_lehmann_shift(
     y_t: np.ndarray, y_c: np.ndarray, alpha: float = 0.05
 ) -> tuple[float, float, float]:
     """Hodges–Lehmann location-shift estimate and distribution-free CI.
 
-    The estimator is ``median{ y_t,i − y_c,j }``.  The CI uses the normal
+    The estimator is ``median{ y_t,i − y_c,j }`` (average of the two middle
+    order statistics when ``n_t n_c`` is even).  The CI uses the normal
     approximation to the Mann–Whitney distribution: with ``N = n_t + n_c``,
-    ``E[U] = n_t n_c / 2``, ``Var[U] = n_t n_c (N + 1) / 12``, and the
-    ``alpha/2`` and ``1 − alpha/2`` order statistics of the pairwise
-    differences.  Ties are handled conservatively via the mid-rank shift test
-    only for the point estimate; CI order indices use the no-tie formula.
+    ``E[U] = n_t n_c / 2``, ``Var[U] = n_t n_c (N + 1) / 12``, and order
+    statistics of the pairwise differences at ranks
+    ``n_t n_c / 2 ± z_{1−α/2} sqrt(Var[U])``.  Order statistics are found by
+    binary search over pairwise differences in O(n log n) memory/time per
+    evaluation, so the function scales to ~100k observations per arm.
     """
-    arr_t = np.sort(np.asarray(y_t, dtype=float))
-    arr_c = np.sort(np.asarray(y_c, dtype=float))
+    arr_t = np.sort(np.asarray(y_t, dtype=float).ravel())
+    arr_c = np.sort(np.asarray(y_c, dtype=float).ravel())
+    if arr_t.size == 0 or arr_c.size == 0:
+        raise ValueError("both samples must be non-empty")
     n_t, n_c = arr_t.size, arr_c.size
-    diffs = (arr_t[:, None] - arr_c[None, :]).ravel()
-    shift = float(np.median(diffs))
-    sorted_diffs = np.sort(diffs)
+    total = n_t * n_c
+    if total % 2 == 1:
+        shift = _pairwise_diff_order_stat(arr_t, arr_c, (total + 1) // 2)
+    else:
+        k1 = total // 2
+        k2 = k1 + 1
+        shift = 0.5 * (
+            _pairwise_diff_order_stat(arr_t, arr_c, k1)
+            + _pairwise_diff_order_stat(arr_t, arr_c, k2)
+        )
     N = n_t + n_c
     sd = float(np.sqrt(n_t * n_c * (N + 1) / 12.0))
     z = float(stats.norm.ppf(1 - alpha / 2))
-    k = float(n_t * n_c / 2 - z * sd - 0.5)
-    k_lo = max(1, int(np.floor(k)))
-    k_hi = min(n_t * n_c, int(np.ceil(n_t * n_c / 2 + z * sd + 0.5)))
-    return shift, float(sorted_diffs[k_lo - 1]), float(sorted_diffs[k_hi - 1])
+    k_lo = max(1, int(np.floor(total / 2 - z * sd - 0.5)))
+    k_hi = min(total, int(np.ceil(total / 2 + z * sd + 0.5)))
+    lo = _pairwise_diff_order_stat(arr_t, arr_c, k_lo)
+    hi = _pairwise_diff_order_stat(arr_t, arr_c, k_hi)
+    return float(shift), float(lo), float(hi)
 
 
 @dataclass
@@ -452,4 +503,62 @@ def bootstrap_ci(
         reps=int(reps),
         seed=int(seed),
         alpha=float(alpha),
+    )
+
+
+@dataclass
+class ObservedPowerResult(BaseResult):
+    """Observed z-test summary and post-hoc power for a given effect/SE."""
+
+    effect: float
+    se: float
+    z_stat: float
+    p_value: float
+    alpha: float
+    alternative: str
+    achieved_power: float
+    significant: bool
+
+
+def power_for_observed(
+    effect: float,
+    se: float,
+    alpha: float = 0.05,
+    alternative: str = "two-sided",
+) -> ObservedPowerResult:
+    """Post-hoc normal power for an observed effect and standard error.
+
+    Convenience wrapper for reporting; note that post-hoc power computed from
+    the observed effect is not a substitute for a priori power / MDE planning.
+    ``achieved_power`` is the probability that a z-test at ``alpha`` would
+    reject given the observed effect as the true effect.
+    """
+    if not 0 < alpha < 1:
+        raise ValueError(f"alpha must be in (0, 1), got {alpha}")
+    if se <= 0:
+        raise ValueError("se must be positive")
+    if alternative not in {"two-sided", "greater", "less", "one-sided"}:
+        raise ValueError("alternative must be 'two-sided', 'greater', 'less' or 'one-sided'")
+    z = float(effect / se)
+    if alternative == "two-sided":
+        z_crit = float(stats.norm.ppf(1 - alpha / 2))
+        p_value = float(2 * stats.norm.sf(abs(z)))
+        power = float(stats.norm.cdf(abs(z) - z_crit) + stats.norm.cdf(-abs(z) - z_crit))
+    elif alternative in {"greater", "one-sided"}:
+        z_crit = float(stats.norm.ppf(1 - alpha))
+        p_value = float(stats.norm.sf(z))
+        power = float(stats.norm.cdf(z - z_crit))
+    else:
+        z_crit = float(stats.norm.ppf(1 - alpha))
+        p_value = float(stats.norm.cdf(z))
+        power = float(stats.norm.cdf(-z - z_crit))
+    return ObservedPowerResult(
+        effect=float(effect),
+        se=float(se),
+        z_stat=z,
+        p_value=p_value,
+        alpha=float(alpha),
+        alternative=alternative,
+        achieved_power=power,
+        significant=bool(p_value < alpha),
     )

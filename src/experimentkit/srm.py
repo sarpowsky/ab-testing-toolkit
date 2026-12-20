@@ -92,9 +92,16 @@ def srm_check(
         raise ValueError(f"alpha must be in (0, 1), got {alpha}")
     if isinstance(counts, Mapping):
         lab = [str(k) for k in counts.keys()]
-        obs = np.array([int(v) for v in counts.values()], dtype=float)
+        raw_values = list(counts.values())
     else:
-        obs = np.asarray(counts, dtype=float).ravel()
+        raw_values = counts
+        lab = []
+    obs = np.asarray(raw_values, dtype=float).ravel()
+    if np.any(~np.isfinite(obs)) or np.any(obs < 0):
+        raise ValueError("counts must be non-negative finite numbers")
+    if np.any(obs != np.floor(obs)):
+        raise ValueError("counts must be whole numbers")
+    if not isinstance(counts, Mapping):
         if labels is None:
             lab = [f"arm_{i}" for i in range(obs.size)]
         else:
@@ -104,8 +111,6 @@ def srm_check(
     k = obs.size
     if k < 2:
         raise ValueError("need at least two arms for an SRM check")
-    if np.any(obs < 0) or not np.all(np.isfinite(obs)):
-        raise ValueError("counts must be non-negative finite numbers")
     total = int(obs.sum())
     if total <= 0:
         raise ValueError("total count must be positive")

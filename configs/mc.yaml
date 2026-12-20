@@ -1,0 +1,74 @@
+# Pre-registered Monte Carlo validation design.
+# This file is committed BEFORE running `make validate`; do not tune parameters
+# to match CV headline numbers.  Measured values (with MC SEs) and any
+# divergences from CV targets are reported honestly in docs/cv-alignment.md.
+
+seed: 42
+
+power_grid:
+  # Full-factorial grid across alpha, target power, metric type, effect.
+  reps: 4000                 # trials per cell for H0 and for H1
+  alphas: [0.01, 0.05, 0.10]
+  target_powers: [0.5, 0.8, 0.9]
+  binary:
+    baselines: [0.02, 0.05, 0.20]
+    relative_effects: [0.05, 0.10, 0.20]
+  continuous:
+    # Cohen's d = delta / sigma
+    cohens_d: [0.05, 0.10, 0.20]
+  criteria:
+    type1_tolerance: 0.01      # or 3 Monte Carlo SE, whichever is larger
+    power_tolerance: 0.03
+    coverage_tolerance: 0.02
+
+cuped:
+  reps: 1200
+  n_per_arm: 300
+  rhos: [0.3, 0.6, 0.8]
+  true_tau: 0.2
+  alpha: 0.05
+
+ratio:
+  reps: 1000
+  n_per_arm: 800
+  alpha: 0.05
+  baseline_ratio: 0.5
+  lift: 0.10
+  # Skewed count DGP: X = 1 + Poisson(3), Y ~ Poisson(baseline_ratio * X)
+  lambda_x: 3.0
+  bootstrap:
+    reps_datasets: 100
+    resamples: 300
+    seed: 7
+
+bayesian:
+  reps: 500
+  alpha: 0.05
+  n_draws: 4000
+  binary:
+    p_control: 0.20
+    n_per_arm: 500
+    relative_lift: 0.10
+  continuous:
+    mu_control: 0.0
+    sigma: 1.0
+    n_per_arm: 200
+    delta: 0.20
+  length_comparison:
+    n_small: 200
+    n_large: 2000
+
+sequential_peeking:
+  looks: 14
+  alpha: 0.05
+  reps: 5000
+  spending: obf
+  # Drift calibrated so the fixed-horizon final-look two-sided test has 80% power:
+  # drift = z_{1-alpha/2} + z_{0.80}; interim mean(z_k) = drift * sqrt(t_k).
+  target_fixed_power: 0.80
+  seed: 2026
+
+alignment_targets:
+  always_peek_fp: 0.18
+  obf_power_cost_pp: 6.0
+  cookie_cats_rows: 90189

@@ -211,6 +211,9 @@ def ratio_ab_test(
     if se > 0:
         z_stat = float(diff / se)
         p_value = float(2 * stats.norm.sf(abs(z_stat)))
+    elif diff != 0:
+        z_stat = float(np.sign(diff) * np.inf)
+        p_value = 0.0
     else:
         z_stat, p_value = 0.0, 1.0
     z_crit = float(stats.norm.ppf(1 - alpha / 2))

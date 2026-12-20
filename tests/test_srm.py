@@ -59,3 +59,10 @@ def test_srm_threshold_and_validation():
 def test_srm_warning_small_expected():
     res = srm.srm_check([2, 2, 1])
     assert res.warning is not None
+
+
+def test_srm_rejects_non_integer_counts():
+    with pytest.raises(ValueError):
+        srm.srm_check([10.5, 20.0])
+    with pytest.raises(ValueError):
+        srm.srm_check({"a": 10.2, "b": 20})

@@ -38,6 +38,7 @@ packages = ["src/experimentkit"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-q"
 markers = [
   "slow: heavier simulation tests (deselect with -m 'not slow')",
