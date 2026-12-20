@@ -108,6 +108,26 @@ def test_one_sided_direction_validation():
         power.power_two_proportions(0.2, 0.22, alternative="less")
 
 
+def test_one_sided_mde_directions():
+    less = power.min_detectable_effect_mean(
+        sigma=1.0, n_per_arm=100, alternative="less", baseline=5.0
+    )
+    assert less.mde > 0
+    assert less.alternative_value == pytest.approx(5.0 - less.mde)
+    assert less.achieved_power == pytest.approx(0.8, abs=1e-6)
+    greater = power.min_detectable_effect_mean(
+        sigma=1.0, n_per_arm=100, alternative="greater", baseline=5.0
+    )
+    assert greater.alternative_value == pytest.approx(5.0 + greater.mde)
+    assert greater.achieved_power == pytest.approx(0.8, abs=1e-6)
+    assert less.mde == pytest.approx(greater.mde)
+    prop_less = power.min_detectable_effect_proportion(
+        p1=0.2, n_per_arm=1000, alternative="less"
+    )
+    assert prop_less.alternative_value == pytest.approx(0.2 - prop_less.mde)
+    assert prop_less.achieved_power == pytest.approx(0.8, abs=1e-4)
+
+
 def test_invalid_inputs_raise():
     with pytest.raises(ValueError):
         power.power_two_means(0.0, 1.0)

@@ -118,37 +118,37 @@ corrected results and state SRM caveat honestly.
 
 ## 7. Definition of Done
 
-- [ ] `pip install -e .` (or `pip install .`) works; package importable as `experimentkit`; version
+- [x] `pip install -e .` (or `pip install .`) works; package importable as `experimentkit`; version
       and public API documented in README; `python -c "import experimentkit"` succeeds in clean env.
-- [ ] Power module: sample-size/power for proportions & means; tests against Statsmodels/power
+- [x] Power module: sample-size/power for proportions & means; tests against Statsmodels/power
       formulas; returns n per arm, achieved power, MDE; handles alpha, power, ratio.
-- [ ] Sequential module: alpha-spending function (O'Brien–Fleming) + group-sequential boundaries
+- [x] Sequential module: alpha-spending function (O'Brien–Fleming) + group-sequential boundaries
       for K looks; analysis function returning reject/continue + nominal p + adjusted boundary;
       tests on known boundaries / calibration.
-- [ ] CUPED: theta estimation, adjusted outcome, variance reduction %, effect/CI function; tests
+- [x] CUPED: theta estimation, adjusted outcome, variance reduction %, effect/CI function; tests
       verify theta≈Cov/Var on synthetic and variance reduction ≈1−ρ².
-- [ ] Ratio delta method: estimate, variance via delta method (using covariance), CI, z/p; tests
+- [x] Ratio delta method: estimate, variance via delta method (using covariance), CI, z/p; tests
       match simulation/bootstrap reference within tolerance on synthetic ratio data.
-- [ ] Bayesian readouts: Beta-Binomial & Normal-Normal functions with posterior summaries,
+- [x] Bayesian readouts: Beta-Binomial & Normal-Normal functions with posterior summaries,
       P(treat > control), expected loss; tests validate calibration on simulation and closed forms.
-- [ ] Multiple-testing (Holm primary, BH/Bonferroni) + SRM chi-square check; unit tests with known
+- [x] Multiple-testing (Holm primary, BH/Bonferroni) + SRM chi-square check; unit tests with known
       p-value sets (e.g., statsmodels multipletests match).
-- [ ] Monte Carlo validation (`make validate` full run): parameter grid results in
+- [x] Monte Carlo validation (`make validate` full run): parameter grid results in
       `results/mc_validation.json` + report table; Type I error ≈ nominal, achieved power ≈ target,
       CI coverage ≈ nominal across grid (within documented MC tolerance/SE). Includes sequential
       peeking simulation (K daily looks, fixed horizon, always-peek FP target ~18% vs nominal 5%)
       and O'Brien–Fleming calibration (FWER ≤ ~5%) + measured power cost (~6 pp target); Bayesian
       calibration checks (P(B>A), CrI coverage).
-- [ ] Cookie Cats case study (`make report`): data loaded/validated (90,189 rows; group counts
+- [x] Cookie Cats case study (`make report`): data loaded/validated (90,189 rows; group counts
       verified), SRM check computed & reported, retention_1/retention_7/sum_gamerounds analyses with
       effect sizes/CIs/raw p-values, Holm correction across metrics, sensitivity/robustness
       (skewed sum_gamerounds, power/MDE), charts, stakeholder readout `reports/cookie_cats_report.md`
       with explicit ship recommendation and SRM caveat; all numbers from pipeline.
-- [ ] Streamlit app runs (`make app`) with all tabs functional; screenshots in `docs/img/`; app
+- [x] Streamlit app runs (`make app`) with all tabs functional; screenshots in `docs/img/`; app
       uses library functions (no duplicated logic).
-- [ ] `make test`, `make lint`, CI green; `results/summary.json`, `reports/REPORT.md`, polished
+- [x] `make test`, `make lint`, CI green; `results/summary.json`, `reports/REPORT.md`, polished
       `README.md`, `docs/cv-alignment.md` complete.
-- [ ] Explain without notes: peeking inflation mechanism, alpha-spending boundary, CUPED math, delta
+- [x] Explain without notes: peeking inflation mechanism, alpha-spending boundary, CUPED math, delta
       method formula for ratio, Bayesian expected loss vs p-value, why SRM matters, what Cookie Cats
       result implies.
 

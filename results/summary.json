@@ -1,7 +1,7 @@
 {
   "run": {
     "git_sha": "474c1892b8ec97dbc36986dbdca933adaad3bbe4",
-    "timestamp": "2026-12-20T20:23:29.292800+00:00",
+    "timestamp": "2026-12-20T20:34:12.786847+00:00",
     "seed": 42,
     "python": "3.12.1",
     "library_version": "1.0.0",
@@ -4240,7 +4240,8 @@
         },
         "nominal_se": 0.004743416490252569,
         "deviation_in_nominal_se": -3.2676869155073254,
-        "explanation": "With 108 cells x 3 checks at roughly 3-SE tolerances, an occasional marginal binomial fluctuation is expected; an independent cross-model audit recomputed the exact rejection probability and re-ran fresh-seed high-rep simulations, confirming this cell is calibrated and the recorded miss is Monte Carlo noise. The pre-registered result is kept without re-seeding."
+        "exact_type1_probability": 0.1003332136710853,
+        "explanation": "With 108 cells x 3 checks at roughly 3-SE tolerances, an occasional marginal binomial fluctuation is expected. The committed exact double-binomial probability for this cell is 0.1003 versus nominal 0.10 (computed by `validation.monte_carlo.exact_type1_two_proportions` and saved in `results/summary.json`), so the test is calibrated and the recorded miss is Monte Carlo noise; the pre-registered result is kept without re-seeding."
       }
     },
     "cuped_variance_reduction_note": "The specification text sometimes writes 'variance reduction ~ 1 - rho^2'. Mathematically CUPED removes a fraction rho^2 of variance: Var(Y_adj)/Var(Y) ~ 1 - rho^2 (remaining variance ratio), so the variance reduction is rho^2. Both quantities are measured and reported.",

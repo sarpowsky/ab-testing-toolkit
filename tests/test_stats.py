@@ -133,6 +133,13 @@ def test_power_for_observed():
         stats.power_for_observed(0.2, 0.0)
 
 
+def test_two_proportion_test_rejects_non_integer_counts():
+    with pytest.raises(ValueError):
+        stats.two_proportion_test(10.5, 100, 5, 100)
+    with pytest.raises(ValueError):
+        stats.two_proportion_test(10, 100.5, 5, 100)
+
+
 def test_to_dict_json_serialisable():
     res = stats.two_proportion_test(10, 100, 5, 100)
     d = res.to_dict()

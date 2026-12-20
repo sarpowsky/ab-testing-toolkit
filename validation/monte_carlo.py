@@ -47,6 +47,7 @@ from scipy import stats
 from experimentkit import bayesian, cuped, power, ratio, sequential
 
 __all__ = [
+    "exact_type1_two_proportions",
     "load_config",
     "fast_config",
     "run_power_grid",
@@ -201,6 +202,41 @@ def _simulate_mean_cell(
         "coverage_se": _mc_se(float(cover.mean()), reps),
     }
 
+
+
+def exact_type1_two_proportions(
+    n_c: int,
+    n_t: int,
+    p: float,
+    alpha: float,
+    chunk_rows: int = 256,
+) -> float:
+    """Exact H0 rejection probability of the pooled two-proportion z-test.
+
+    Sums over the two independent binomial distributions
+    ``X_c ~ Bin(n_c, p)``, ``X_t ~ Bin(n_t, p)`` using the same pooled z-test
+    rejection rule as :func:`_two_prop_z_reject` (no continuity correction).
+    Computed in row chunks so memory stays O(chunk_rows * n_c).  Used to
+    cross-check a Monte Carlo grid cell analytically without relying on
+    any uncommitted external verification.
+    """
+    z_crit = float(stats.norm.ppf(1 - alpha / 2))
+    x_c = np.arange(n_c + 1)
+    pc = x_c / n_c
+    pmf_c = stats.binom.pmf(x_c, n_c, p)
+    total = 0.0
+    for start in range(0, n_t + 1, max(1, int(chunk_rows))):
+        x_t = np.arange(start, min(start + max(1, int(chunk_rows)), n_t + 1))
+        pt = (x_t / n_t)[:, None]
+        pcc = pc[None, :]
+        p_pool = ((x_t[:, None] + x_c[None, :]) / (n_t + n_c))
+        se = np.sqrt(
+            np.maximum(p_pool * (1 - p_pool) * (1 / n_t + 1 / n_c), 1e-18)
+        )
+        reject = np.abs((pt - pcc) / se) >= z_crit
+        pmf_t = stats.binom.pmf(x_t, n_t, p)
+        total += float(np.sum((pmf_t[:, None] * pmf_c[None, :]) * reject))
+    return float(total)
 
 def run_power_grid(cfg: dict[str, Any], seed: int | None = None) -> list[dict[str, Any]]:
     """Run the full factorial fixed-horizon power/calibration grid."""
