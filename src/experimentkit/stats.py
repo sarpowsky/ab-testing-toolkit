@@ -27,6 +27,7 @@ __all__ = [
     "bootstrap_ci",
     "ObservedPowerResult",
     "power_for_observed",
+    "wilson_interval",
 ]
 
 
@@ -82,8 +83,33 @@ class ProportionTestResult(BaseResult):
     relative_lift_ci_upper: float
 
 
+def wilson_interval(x: float, n: float, alpha: float = 0.05) -> tuple[float, float]:
+    """Wilson score confidence interval for a binomial proportion.
+
+    Parameters
+    ----------
+    x : float
+        Number of successes.
+    n : float
+        Number of trials (> 0).
+    alpha : float, default 0.05
+        CI level is ``1 − alpha``.
+
+    Formula: ``(p̂ + z²/(2n) ± z √(p̂(1−p̂)/n + z²/(4n²))) / (1 + z²/n)``
+    with ``z = Φ⁻¹(1 − α/2)``.
+    """
+    if n <= 0:
+        raise ValueError("n must be positive")
+    if not 0 <= x <= n:
+        raise ValueError("x must satisfy 0 <= x <= n")
+    if not 0 < alpha < 1:
+        raise ValueError("alpha must be in (0, 1)")
+    z = float(stats.norm.ppf(1 - alpha / 2))
+    return _wilson_interval(x, n, z)
+
+
 def _wilson_interval(x: float, n: float, z: float) -> tuple[float, float]:
-    """Wilson score interval for a proportion."""
+    """Wilson score interval for a proportion given z critical value."""
     p = x / n
     denom = 1 + z**2 / n
     center = (p + z**2 / (2 * n)) / denom

@@ -1,0 +1,44 @@
+{
+  "name": "cookie_cats",
+  "source_page": "https://www.kaggle.com/datasets/yufengg/cookie-cats",
+  "source_url": "local-cache",
+  "configured_urls": [
+    "https://www.kaggle.com/api/v1/datasets/download/yufengg/cookie-cats",
+    "https://raw.githubusercontent.com/ryanschaub/Mobile-Games-A-B-Testing-with-Cookie-Cats/master/cookie_cats.csv"
+  ],
+  "fetched_at": "2026-12-20T19:59:24.499811+00:00",
+  "local_path": "data/cookie_cats.csv",
+  "sha256": "5ab54d761fbddcd50de7b88e4eaf7837cba4569474f50c043a4d17ee342c46bd",
+  "expected_sha256": "5ab54d761fbddcd50de7b88e4eaf7837cba4569474f50c043a4d17ee342c46bd",
+  "checksum_matches": true,
+  "bytes": 2707297,
+  "rows": 90189,
+  "columns": [
+    "userid",
+    "version",
+    "sum_gamerounds",
+    "retention_1",
+    "retention_7"
+  ],
+  "group_counts": {
+    "gate_30": 44700,
+    "gate_40": 45489
+  },
+  "license_note": "Public educational/research dataset released with DataCamp's A/B testing material and hosted on Kaggle (yufengg/cookie-cats). Cookie Cats is a mobile game by Tactile Games; dataset authorship belongs to Tactile Games / DataCamp. Raw CSV is not committed to this repository (see .gitignore); the download script fetches a copy and records its SHA-256 in data/manifest.json.",
+  "config_file": "/home/sarpowsky/Development/Projects/ab-testing-toolkit/configs/cookie_cats.yaml",
+  "validation": {
+    "checks_passed": [
+      "column_names_and_order",
+      "expected_row_count",
+      "no_missing_values",
+      "no_duplicate_rows",
+      "unique_userid",
+      "version_levels",
+      "non_negative_integer_gamerounds",
+      "boolean_retention"
+    ],
+    "missing_values": 0,
+    "duplicate_rows": 0
+  },
+  "retrieval_note": "Kaggle is the canonical dataset page; when Kaggle direct download is unavailable (auth/captcha), a public mirror is used and verified by row count, columns, group counts and SHA-256."
+}
