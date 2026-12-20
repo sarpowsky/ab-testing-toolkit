@@ -1,7 +1,7 @@
 # Cookie Cats A/B Test — Stakeholder Readout
 
 **Experiment:** moving the first progression gate from level 30 (`gate_30`, control) to level 40 (`gate_40`, treatment) in the mobile puzzle game *Cookie Cats* (Tactile Games).  
-**Dataset:** 90,189 users (`gate_30` = 44,700, `gate_40` = 45,489); generated from `results/cookie_cats.json` (pipeline commit `474c1892b8ec`, 2026-12-20T20:23:25.542716+00:00, seed 42).
+**Dataset:** 90,189 users (`gate_30` = 44,700, `gate_40` = 45,489); generated from `results/cookie_cats.json` (pipeline commit `3ade8b2460f5`, 2026-12-20T20:40:25.968030+00:00, seed 42).
 
 ## Recommendation: DO NOT SHIP gate_40 — keep gate_30 (conditional on SRM audit)
 

@@ -1,24 +1,24 @@
 {
   "run": {
-    "git_sha": "474c1892b8ec97dbc36986dbdca933adaad3bbe4",
-    "timestamp": "2026-12-20T20:34:12.786847+00:00",
+    "git_sha": "3ade8b2460f52c48319388add010574df20bcd13",
+    "timestamp": "2026-12-20T20:40:29.378015+00:00",
     "seed": 42,
     "python": "3.12.1",
     "library_version": "1.0.0",
     "sources": {
       "mc_validation": {
-        "git_sha": "474c1892b8ec97dbc36986dbdca933adaad3bbe4",
-        "timestamp": "2026-12-20T20:23:17.449850+00:00",
+        "git_sha": "3ade8b2460f52c48319388add010574df20bcd13",
+        "timestamp": "2026-12-20T20:40:18.104123+00:00",
         "seed": 42,
         "fast_mode": false,
         "python": "3.12.1",
         "config_file": "/home/sarpowsky/Development/Projects/ab-testing-toolkit/configs/mc.yaml",
         "config_sha256": "267ab35de91a50d9a36115f717a9baf8063781915ef87d876a1d87b6c0e81da1",
-        "runtime_seconds": 247.71953463299724
+        "runtime_seconds": 195.92642694899405
       },
       "cookie_cats": {
-        "git_sha": "474c1892b8ec97dbc36986dbdca933adaad3bbe4",
-        "timestamp": "2026-12-20T20:23:25.542716+00:00",
+        "git_sha": "3ade8b2460f52c48319388add010574df20bcd13",
+        "timestamp": "2026-12-20T20:40:25.968030+00:00",
         "seed": 42,
         "library_version": "1.0.0",
         "python": "3.12.1",
@@ -26,7 +26,7 @@
         "config_sha256": "fc2846394482d7e2b47dceff17b2b68578e4dbb58a72af255abda3713010a9f8",
         "data_file": "data/cookie_cats.csv",
         "data_sha256": "5ab54d761fbddcd50de7b88e4eaf7837cba4569474f50c043a4d17ee342c46bd",
-        "runtime_seconds": 2.2848443200055044
+        "runtime_seconds": 2.2111590770000475
       }
     }
   },
@@ -108,7 +108,7 @@
       "mode": "full",
       "config_file": "/home/sarpowsky/Development/Projects/ab-testing-toolkit/configs/mc.yaml",
       "config_sha256": "267ab35de91a50d9a36115f717a9baf8063781915ef87d876a1d87b6c0e81da1",
-      "runtime_seconds": 247.71953463299724,
+      "runtime_seconds": 195.92642694899405,
       "grid": {
         "alphas": [
           0.01,
@@ -3559,14 +3559,14 @@
       "figures/mc_peeking.png"
     ],
     "run": {
-      "git_sha": "474c1892b8ec97dbc36986dbdca933adaad3bbe4",
-      "timestamp": "2026-12-20T20:23:17.449850+00:00",
+      "git_sha": "3ade8b2460f52c48319388add010574df20bcd13",
+      "timestamp": "2026-12-20T20:40:18.104123+00:00",
       "seed": 42,
       "fast_mode": false,
       "python": "3.12.1",
       "config_file": "/home/sarpowsky/Development/Projects/ab-testing-toolkit/configs/mc.yaml",
       "config_sha256": "267ab35de91a50d9a36115f717a9baf8063781915ef87d876a1d87b6c0e81da1",
-      "runtime_seconds": 247.71953463299724
+      "runtime_seconds": 195.92642694899405
     }
   },
   "cookie_cats": {
@@ -3589,8 +3589,8 @@
       "control": "gate_30"
     },
     "run": {
-      "git_sha": "474c1892b8ec97dbc36986dbdca933adaad3bbe4",
-      "timestamp": "2026-12-20T20:23:25.542716+00:00",
+      "git_sha": "3ade8b2460f52c48319388add010574df20bcd13",
+      "timestamp": "2026-12-20T20:40:25.968030+00:00",
       "seed": 42,
       "library_version": "1.0.0",
       "python": "3.12.1",
@@ -3598,7 +3598,7 @@
       "config_sha256": "fc2846394482d7e2b47dceff17b2b68578e4dbb58a72af255abda3713010a9f8",
       "data_file": "data/cookie_cats.csv",
       "data_sha256": "5ab54d761fbddcd50de7b88e4eaf7837cba4569474f50c043a4d17ee342c46bd",
-      "runtime_seconds": 2.2848443200055044
+      "runtime_seconds": 2.2111590770000475
     },
     "data_quality": {
       "rows": 90189,
