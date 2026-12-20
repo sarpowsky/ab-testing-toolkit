@@ -1,7 +1,7 @@
 {
   "run": {
-    "git_sha": "8caa543c6e0653f381e1be8e1228d94e5645c4ae",
-    "timestamp": "2026-12-20T20:14:59.786789+00:00",
+    "git_sha": "474c1892b8ec97dbc36986dbdca933adaad3bbe4",
+    "timestamp": "2026-12-20T20:23:25.542716+00:00",
     "seed": 42,
     "library_version": "1.0.0",
     "python": "3.12.1",
@@ -9,7 +9,7 @@
     "config_sha256": "fc2846394482d7e2b47dceff17b2b68578e4dbb58a72af255abda3713010a9f8",
     "data_file": "data/cookie_cats.csv",
     "data_sha256": "5ab54d761fbddcd50de7b88e4eaf7837cba4569474f50c043a4d17ee342c46bd",
-    "runtime_seconds": 3.6809137929958524
+    "runtime_seconds": 2.2848443200055044
   },
   "dataset": {
     "name": "cookie_cats",
