@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "experimentkit"
+version = "1.0.0"
+description = "A/B testing & experimentation toolkit: power, sequential testing with alpha spending, CUPED, ratio delta method, Bayesian readouts, multiplicity correction and SRM checks."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Sarp Can Karaman" }]
+keywords = ["ab-testing", "experimentation", "statistics", "sequential-testing", "cuped"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = [
+  "numpy>=2.0,<3",
+  "scipy>=1.14,<2",
+  "statsmodels>=0.14,<1",
+  "pandas>=2.2,<4",
+]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.40,<2", "matplotlib>=3.9,<4"]
+dev = ["pytest>=8.3,<9", "ruff>=0.8,<1", "pyyaml>=6.0,<7", "matplotlib>=3.9,<4", "streamlit>=1.40,<2"]
+viz = ["matplotlib>=3.9,<4"]
+
+[project.scripts]
+experimentkit = "experimentkit.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/experimentkit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "slow: heavier simulation tests (deselect with -m 'not slow')",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = [".venv", "build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["E501"]
