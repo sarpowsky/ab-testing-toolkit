@@ -104,8 +104,8 @@ or `docs/cv-alignment.md` to show them live. Run `make app` for the interactive 
 ## 4:30–5:00 — Limitations and honesty
 
 - One of 108 power-grid cells missed its tolerance (0.0845 vs α = 0.10, −3.27 SE) due to
-  Monte Carlo noise; independent exact/re-simulation audit confirmed calibration; kept
-  pre-registered. Tolerance floor at α = 0.01 is loose and disclosed.
+  Monte Carlo noise; the committed exact double-binomial probability for that cell is
+  0.1003 in `results/summary.json`, confirming calibration; kept pre-registered. Tolerance floor at α = 0.01 is loose and disclosed.
 - Two headline CV targets diverge (peeking FP ~21% vs 18%; OBF power cost ~2 pp vs 6 pp);
   documented in `docs/cv-alignment.md` with recommended CV rewording.
 - Cookie Cats: flagged SRM, no pre-period covariate/denominator for CUPED/ratio, 14-day

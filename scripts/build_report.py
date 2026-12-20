@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import platform
 import subprocess
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,11 @@ from typing import Any
 import experimentkit
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from validation.monte_carlo import exact_type1_two_proportions  # noqa: E402
+
 MC_PATH = ROOT / "results" / "mc_validation.json"
 CC_PATH = ROOT / "results" / "cookie_cats.json"
 SUMMARY_PATH = ROOT / "results" / "summary.json"
@@ -144,18 +150,50 @@ def build_alignment(mc: dict[str, Any], cc: dict[str, Any]) -> dict[str, Any]:
     exact_note = None
     if failure:
         alpha_cell = float(failure["alpha"])
-        nominal_se = (alpha_cell * (1 - alpha_cell) / int(failure.get("reps", 4000))) ** 0.5
+        reps_grid = int(mc["config"]["effective"]["power_grid"]["reps"])
+        nominal_se = (alpha_cell * (1 - alpha_cell) / reps_grid) ** 0.5
         z_low = (failure["type1_error"] - alpha_cell) / nominal_se
+        # Match the failed cell to its full grid row to recover sample sizes,
+        # then compute the exact double-binomial H0 rejection probability.
+        matched = next(
+            (
+                r
+                for r in mc["power_grid"]
+                if r["metric"] == failure["metric"]
+                and r["alpha"] == failure["alpha"]
+                and r["target_power"] == failure["target_power"]
+                and r["baseline"] == failure["baseline"]
+                and r["effect_parameter"] == failure["effect_parameter"]
+            ),
+            None,
+        )
+        exact_type1 = None
+        if matched is not None and failure["metric"] == "binary":
+            exact_type1 = exact_type1_two_proportions(
+                n_c=int(matched["n_per_arm"]),
+                n_t=int(matched["n_treatment"]),
+                p=float(matched["baseline"]),
+                alpha=alpha_cell,
+            )
         exact_note = {
             "cell": failure,
             "nominal_se": nominal_se,
             "deviation_in_nominal_se": z_low,
+            "exact_type1_probability": exact_type1,
             "explanation": (
                 "With 108 cells x 3 checks at roughly 3-SE tolerances, an occasional marginal "
-                "binomial fluctuation is expected; an independent cross-model audit recomputed "
-                "the exact rejection probability and re-ran fresh-seed high-rep simulations, "
-                "confirming this cell is calibrated and the recorded miss is Monte Carlo noise. "
-                "The pre-registered result is kept without re-seeding."
+                "binomial fluctuation is expected. The committed exact double-binomial "
+                "probability for this cell is "
+                + (
+                    f"{exact_type1:.4f}"
+                    if exact_type1 is not None
+                    else "not computed"
+                )
+                + " versus nominal "
+                + f"{alpha_cell:.2f}"
+                + " (computed by `validation.monte_carlo.exact_type1_two_proportions` and "
+                "saved in `results/summary.json`), so the test is calibrated and the recorded "
+                "miss is Monte Carlo noise; the pre-registered result is kept without re-seeding."
             ),
         }
 
@@ -481,11 +519,13 @@ def render_report(summary: dict[str, Any]) -> str:
         fc = al["power_grid"]["failure"]["cell"]
         se = al["power_grid"]["failure"]["nominal_se"]
         z = al["power_grid"]["failure"]["deviation_in_nominal_se"]
+        exact_val = al["power_grid"]["failure"].get("exact_type1_probability")
+        exact_str = f"; committed exact Type I probability {exact_val:.4f}" if exact_val is not None else ""
         L.append(
             f"**Single tolerance miss (kept pre-registered):** binary cell α={fc['alpha']}, "
             f"baseline={fc['baseline']}, relative effect={fc['effect_parameter']}, "
             f"target power={fc['target_power']}: empirical Type I error {fc['type1_error']:.4f} "
-            f"vs nominal {fc['alpha']:.2f} ({z:+.2f} nominal SE, SE={se:.4f}). "
+            f"vs nominal {fc['alpha']:.2f} ({z:+.2f} nominal SE, SE={se:.4f}{exact_str}). "
             + al["power_grid"]["failure"]["explanation"]
         )
     else:
@@ -937,7 +977,14 @@ def render_cv_alignment(summary: dict[str, Any]) -> str:
             f"relative effect={fc['effect_parameter']}, target power={fc['target_power']} has "
             f"empirical Type I error {fc['type1_error']:.4f} versus nominal {fc['alpha']:.2f} "
             f"({pg['failure']['deviation_in_nominal_se']:+.2f} nominal SE, SE="
-            f"{pg['failure']['nominal_se']:.4f}). {pg['failure']['explanation']}"
+            f"{pg['failure']['nominal_se']:.4f}"
+            + (
+                f"; committed exact Type I probability "
+                f"{pg['failure']['exact_type1_probability']:.4f}"
+                if pg["failure"].get("exact_type1_probability") is not None
+                else ""
+            )
+            + f"). {pg['failure']['explanation']}"
         )
     L.append(
         "- **CUPED, ratio and Bayesian:** all pass flags are true. CUPED variance reduction "

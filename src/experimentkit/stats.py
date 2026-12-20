@@ -153,6 +153,8 @@ def two_proportion_test(
     if alternative not in {"two-sided", "greater", "less"}:
         raise ValueError("alternative must be 'two-sided', 'greater' or 'less'")
     for name, x, n in (("treatment", x_t, n_t), ("control", x_c, n_c)):
+        if not (float(x).is_integer() and float(n).is_integer()):
+            raise ValueError(f"{name} successes and sample size must be whole numbers")
         if n <= 0:
             raise ValueError(f"{name} sample size must be positive")
         if not 0 <= x <= n:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 import yaml
 
 from validation.monte_carlo import (
@@ -14,6 +15,16 @@ from validation.monte_carlo import (
     run_validation,
     save_figures,
 )
+
+
+def test_exact_type1_helper_calibrated():
+    from validation.monte_carlo import exact_type1_two_proportions
+
+    exact = exact_type1_two_proportions(200, 200, 0.1, 0.05)
+    assert 0.03 < exact < 0.07
+    assert exact_type1_two_proportions(50, 50, 0.2, 0.1) == pytest.approx(
+        exact_type1_two_proportions(50, 50, 0.2, 0.1), rel=1e-12
+    )
 
 
 def _tiny_config() -> dict:

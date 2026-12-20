@@ -482,11 +482,17 @@ def min_detectable_effect_mean(
     z_a = _z_crit(alpha, two_sided)
     z_b = float(stats.norm.ppf(power))
     mde = float((z_a + z_b) * sigma * np.sqrt(1 / int(n_per_arm) + 1 / n_t))
-    achieved = _power_means(int(n_per_arm), mde, sigma, alpha, ratio, alternative)
+    # For a one-sided 'less' test, the detectable effect is in the negative
+    # direction; mde is reported as a positive magnitude.
+    direction = -1.0 if alternative == "less" else 1.0
+    signed_delta = direction * mde
+    achieved = _power_means(
+        int(n_per_arm), signed_delta, sigma, alpha, ratio, alternative
+    )
     return PowerResult(
         metric="mean",
         baseline=float(baseline),
-        alternative_value=float(baseline + mde),
+        alternative_value=float(baseline + signed_delta),
         mde=mde,
         mde_relative=float(mde / abs(baseline)) if baseline != 0 else None,
         alpha=float(alpha),
