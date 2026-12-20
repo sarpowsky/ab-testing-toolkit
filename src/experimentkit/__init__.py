@@ -48,7 +48,9 @@ from .ratio import (
     DeltaRatioResult,
     RatioABResult,
     delta_method_ratio,
+    delta_method_ratio_from_summary,
     ratio_ab_test,
+    ratio_ab_test_from_summary,
 )
 from .sequential import (
     InterimResult,
@@ -118,7 +120,9 @@ __all__ = [
     "DeltaRatioResult",
     "RatioABResult",
     "delta_method_ratio",
+    "delta_method_ratio_from_summary",
     "ratio_ab_test",
+    "ratio_ab_test_from_summary",
     # bayesian
     "BayesianBinaryResult",
     "BayesianNormalResult",
