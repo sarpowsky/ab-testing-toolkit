@@ -1,0 +1,557 @@
+{
+  "run": {
+    "git_sha": "94d382a0531b0605e00bfd718957ccf050bedcaa",
+    "timestamp": "2026-12-20T20:00:14.230066+00:00",
+    "seed": 42,
+    "library_version": "1.0.0",
+    "python": "3.12.1",
+    "config_file": "/home/sarpowsky/Development/Projects/ab-testing-toolkit/configs/cookie_cats.yaml",
+    "config_sha256": "fc2846394482d7e2b47dceff17b2b68578e4dbb58a72af255abda3713010a9f8",
+    "data_file": "data/cookie_cats.csv",
+    "data_sha256": "5ab54d761fbddcd50de7b88e4eaf7837cba4569474f50c043a4d17ee342c46bd",
+    "runtime_seconds": 2.0050564409975777
+  },
+  "dataset": {
+    "name": "cookie_cats",
+    "title": "Cookie Cats mobile game A/B test (Tactile Games)",
+    "source_page": "https://www.kaggle.com/datasets/yufengg/cookie-cats",
+    "license_note": "Public educational/research dataset released with DataCamp's A/B testing material and hosted on Kaggle (yufengg/cookie-cats). Cookie Cats is a mobile game by Tactile Games; dataset authorship belongs to Tactile Games / DataCamp. Raw CSV is not committed to this repository (see .gitignore); the download script fetches a copy and records its SHA-256 in data/manifest.json.",
+    "rows": 90189,
+    "groups": {
+      "gate_30": 44700,
+      "gate_40": 45489
+    },
+    "treatment": "gate_40",
+    "control": "gate_30"
+  },
+  "data_quality": {
+    "rows": 90189,
+    "columns": [
+      "userid",
+      "version",
+      "sum_gamerounds",
+      "retention_1",
+      "retention_7"
+    ],
+    "dtypes": {
+      "userid": "int64",
+      "version": "str",
+      "sum_gamerounds": "int64",
+      "retention_1": "bool",
+      "retention_7": "bool"
+    },
+    "missing_values": 0,
+    "duplicate_rows": 0,
+    "duplicate_userids": 0,
+    "unique_userids": 90189,
+    "version_levels": [
+      "gate_30",
+      "gate_40"
+    ],
+    "group_counts": {
+      "gate_30": 44700,
+      "gate_40": 45489
+    },
+    "retention_summary": {
+      "retention_1": {
+        "overall_rate": 0.4452095044850259,
+        "by_group": {
+          "gate_30": 0.4481879194630872,
+          "gate_40": 0.44228274967574577
+        }
+      },
+      "retention_7": {
+        "overall_rate": 0.1860648194347426,
+        "by_group": {
+          "gate_30": 0.19020134228187918,
+          "gate_40": 0.18200004396667327
+        }
+      }
+    },
+    "sum_gamerounds_summary": {
+      "min": 0,
+      "median": 16.0,
+      "mean": 51.8724567297564,
+      "sd": 195.05085754200744,
+      "p95": 221.0,
+      "p99": 493.0,
+      "p999": 1073.6240000000107,
+      "max": 49854,
+      "zero_rounds_share": 0.0442847797403231,
+      "top_10_values": [
+        49854,
+        2961,
+        2640,
+        2438,
+        2294,
+        2251,
+        2156,
+        2124,
+        2063,
+        2015
+      ],
+      "n_over_10000": 1
+    },
+    "checks_passed": [
+      "column_names_and_order",
+      "expected_row_count",
+      "no_missing_values",
+      "no_duplicate_rows",
+      "unique_userid",
+      "version_levels",
+      "non_negative_integer_gamerounds",
+      "boolean_retention"
+    ]
+  },
+  "srm": {
+    "labels": [
+      "gate_30",
+      "gate_40"
+    ],
+    "observed": [
+      44700,
+      45489
+    ],
+    "total": 90189,
+    "expected_ratios": [
+      0.5,
+      0.5
+    ],
+    "expected_counts": [
+      45094.5,
+      45094.5
+    ],
+    "observed_proportions": [
+      0.49562585237667567,
+      0.5043741476233243
+    ],
+    "relative_differences": [
+      -0.008748295246648705,
+      0.008748295246648705
+    ],
+    "chi2_stat": 6.9024049496058275,
+    "dof": 1,
+    "p_value": 0.008607987810836262,
+    "alpha": 0.05,
+    "srm_detected": true,
+    "max_abs_relative_difference": 0.008748295246648705,
+    "min_expected_count": 45094.5,
+    "warning": null,
+    "max_arm_share_deviation_pp": 0.43741476233243315,
+    "absolute_difference_counts": 789,
+    "share_difference_pp": 0.8748295246648704,
+    "interpretation": "p < srm_alpha flags a deviation from the intended 50/50 allocation. A flagged SRM warrants caution about assignment/logging integrity and is carried into the recommendation as a caveat; the p-value and absolute imbalance are both reported."
+  },
+  "metrics": {
+    "retention_1": {
+      "type": "binary",
+      "metric": "retention_1",
+      "n_control": 44700,
+      "n_treatment": 45489,
+      "events_control": 20034,
+      "events_treatment": 20119,
+      "rate_control": 0.4481879194630872,
+      "rate_treatment": 0.44228274967574577,
+      "diff": -0.005905169787341458,
+      "diff_pp": -0.5905169787341458,
+      "relative_lift": -0.01317565585974656,
+      "se_unpooled": 0.003309892280304391,
+      "se_pooled": 0.0033099127751024513,
+      "z_stat": -1.7840862247974725,
+      "p_raw": 0.07440965529691913,
+      "ci": [
+        -0.012392439449445217,
+        0.0005820998747623016
+      ],
+      "ci_lower": -0.012392439449445217,
+      "ci_upper": 0.0005820998747623016,
+      "newcombe_ci": [
+        -0.012391904992707325,
+        0.000582095069752226
+      ],
+      "relative_lift_ci": [
+        -0.027449855941144796,
+        0.0013080478541465101
+      ],
+      "fisher_p_value": 0.074707233724352,
+      "target_power": 0.8,
+      "mde_absolute": 0.009287475245109903,
+      "mde_relative": 0.02072227929801401,
+      "observed_power": 0.43028986329835484,
+      "observed_z_posthoc": -1.7840972718297632,
+      "p_holm": 0.14881931059383827,
+      "reject_holm": false,
+      "p_bh": 0.1116144829453787,
+      "reject_bh": false,
+      "reject_raw": false
+    },
+    "retention_7": {
+      "type": "binary",
+      "metric": "retention_7",
+      "n_control": 44700,
+      "n_treatment": 45489,
+      "events_control": 8502,
+      "events_treatment": 8279,
+      "rate_control": 0.19020134228187918,
+      "rate_treatment": 0.18200004396667327,
+      "diff": -0.008201298315205913,
+      "diff_pp": -0.8201298315205913,
+      "relative_lift": -0.043119034896460184,
+      "se_unpooled": 0.0025920140082940444,
+      "se_pooled": 0.002591772469982941,
+      "z_stat": -3.164358912748191,
+      "p_raw": 0.001554249975614329,
+      "ci": [
+        -0.013281552418885545,
+        -0.0031210442115262808
+      ],
+      "ci_lower": -0.013281552418885545,
+      "ci_upper": -0.0031210442115262808,
+      "newcombe_ci": [
+        -0.013281940871914826,
+        -0.0031213026887613
+      ],
+      "relative_lift_ci": [
+        -0.06889115043161786,
+        -0.016633574257273742
+      ],
+      "fisher_p_value": 0.001590961583984235,
+      "target_power": 0.8,
+      "mde_absolute": 0.007376544113975973,
+      "mde_relative": 0.03878281838328935,
+      "observed_power": 0.8857246953125647,
+      "observed_z_posthoc": -3.1640640401490985,
+      "p_holm": 0.004662749926842987,
+      "reject_holm": true,
+      "p_bh": 0.004662749926842987,
+      "reject_bh": true,
+      "reject_raw": true
+    },
+    "sum_gamerounds": {
+      "type": "continuous",
+      "metric": "sum_gamerounds",
+      "n_control": 44700,
+      "n_treatment": 45489,
+      "mean_control": 52.45626398210291,
+      "mean_treatment": 51.29877552814966,
+      "median_control": 17.0,
+      "median_treatment": 16.0,
+      "sd_control": 256.7164231160407,
+      "sd_treatment": 103.29441621652788,
+      "sigma_pooled": 195.05108034848905,
+      "diff": -1.157488453953249,
+      "relative_lift": -0.022065781397397313,
+      "se": 1.3072504173054773,
+      "df": 58595.481422574,
+      "t_stat": -0.885437433127067,
+      "p_raw": 0.37592438409326173,
+      "ci": [
+        -3.7197051164946457,
+        1.4047282085881476
+      ],
+      "ci_lower": -3.7197051164946457,
+      "ci_upper": 1.4047282085881476,
+      "relative_lift_ci": [
+        -0.06998216949762089,
+        0.025850606702826257
+      ],
+      "bootstrap_ci": {
+        "estimate": -1.157488453953249,
+        "ci_lower": -3.9601152141509,
+        "ci_upper": 1.0306531997705504,
+        "se": 1.2570474031627359,
+        "reps": 2000,
+        "seed": 42,
+        "alpha": 0.05
+      },
+      "mannwhitney_p_value": 0.05020880772044255,
+      "hodges_lehmann_estimate": 6.371569938323773e-13,
+      "mannwhitney_ci": [
+        6.371569938323773e-13,
+        6.371569938323773e-13
+      ],
+      "target_power": 0.8,
+      "mde_absolute": 3.639334938430321,
+      "mde_relative": 0.06937846240197344,
+      "observed_power": 0.14351114991719002,
+      "p_holm": 0.37592438409326173,
+      "reject_holm": false,
+      "p_bh": 0.37592438409326173,
+      "reject_bh": false,
+      "reject_raw": false
+    }
+  },
+  "multiplicity": {
+    "family": [
+      "retention_1",
+      "retention_7",
+      "sum_gamerounds"
+    ],
+    "alpha": 0.05,
+    "primary_method": "holm",
+    "holm": {
+      "method": "holm",
+      "alpha": 0.05,
+      "labels": [
+        "retention_1",
+        "retention_7",
+        "sum_gamerounds"
+      ],
+      "p_values": [
+        0.07440965529691913,
+        0.001554249975614329,
+        0.37592438409326173
+      ],
+      "adjusted_p_values": [
+        0.14881931059383827,
+        0.004662749926842987,
+        0.37592438409326173
+      ],
+      "reject": [
+        false,
+        true,
+        false
+      ],
+      "raw_reject": [
+        false,
+        true,
+        false
+      ],
+      "n_tests": 3
+    },
+    "benjamini_hochberg_sensitivity": {
+      "method": "benjamini-hochberg",
+      "alpha": 0.05,
+      "labels": [
+        "retention_1",
+        "retention_7",
+        "sum_gamerounds"
+      ],
+      "p_values": [
+        0.07440965529691913,
+        0.001554249975614329,
+        0.37592438409326173
+      ],
+      "adjusted_p_values": [
+        0.1116144829453787,
+        0.004662749926842987,
+        0.37592438409326173
+      ],
+      "reject": [
+        false,
+        true,
+        false
+      ],
+      "raw_reject": [
+        false,
+        true,
+        false
+      ],
+      "n_tests": 3
+    }
+  },
+  "sensitivity": {
+    "outlier_exclusion": {
+      "outlier_detection": {
+        "rule": "sum_gamerounds > 10000",
+        "threshold": 10000.0,
+        "rationale": "More than 10,000 rounds in the first 14 days (>~714/day) is treated as an implausible single-user extreme; rule fixed in configs/cookie_cats.yaml.",
+        "n_flagged": 1,
+        "share_flagged": 1.1087826675093414e-05,
+        "max_by_arm": {
+          "gate_30": 49854,
+          "gate_40": 2640
+        },
+        "excluded_rows": [
+          {
+            "userid": 6390605,
+            "version": "gate_30",
+            "sum_gamerounds": 49854,
+            "retention_1": false,
+            "retention_7": true
+          }
+        ]
+      },
+      "metric_without_outlier": {
+        "type": "continuous",
+        "metric": "sum_gamerounds",
+        "n_control": 44699,
+        "n_treatment": 45489,
+        "mean_control": 51.342110561757536,
+        "mean_treatment": 51.29877552814966,
+        "median_control": 17.0,
+        "median_treatment": 16.0,
+        "sd_control": 102.05759789214007,
+        "sd_treatment": 103.29441621652788,
+        "sigma_pooled": 102.6832861730594,
+        "diff": -0.04333503360787461,
+        "relative_lift": -0.0008440446474390352,
+        "se": 0.683795463147519,
+        "df": 90183.29806281233,
+        "t_stat": -0.06337426312892294,
+        "p_raw": 0.949468621546446,
+        "ci": [
+          -1.3835675016426392,
+          1.29689743442689
+        ],
+        "ci_lower": -1.3835675016426392,
+        "ci_upper": 1.29689743442689,
+        "relative_lift_ci": [
+          -0.026937028038518235,
+          0.025248938743640165
+        ],
+        "bootstrap_ci": {
+          "estimate": -0.04333503360787461,
+          "ci_lower": -1.2614036343176374,
+          "ci_upper": 1.3522880225806104,
+          "se": 0.6716395499993626,
+          "reps": 2000,
+          "seed": 42,
+          "alpha": 0.05
+        },
+        "mannwhitney_p_value": 0.05089155279145376,
+        "hodges_lehmann_estimate": 5.259126467649367e-13,
+        "mannwhitney_ci": [
+          5.259126467649367e-13,
+          5.259126467649367e-13
+        ],
+        "target_power": 0.8,
+        "mde_absolute": 1.9159029670049148,
+        "mde_relative": 0.03731640452724174,
+        "observed_power": 0.05046019716876258,
+        "p_holm": 0.949468621546446,
+        "reject_holm": false,
+        "reject_raw": false
+      },
+      "family_holm_without_outlier": {
+        "method": "holm",
+        "alpha": 0.05,
+        "labels": [
+          "retention_1",
+          "retention_7",
+          "sum_gamerounds"
+        ],
+        "p_values": [
+          0.07440965529691913,
+          0.001554249975614329,
+          0.949468621546446
+        ],
+        "adjusted_p_values": [
+          0.14881931059383827,
+          0.004662749926842987,
+          0.949468621546446
+        ],
+        "reject": [
+          false,
+          true,
+          false
+        ],
+        "raw_reject": [
+          false,
+          true,
+          false
+        ],
+        "n_tests": 3
+      },
+      "conclusions": {
+        "direction_same": true,
+        "raw_significance_same": true,
+        "mean_shift_with_outlier": -1.157488453953249,
+        "mean_shift_without_outlier": -0.04333503360787461
+      }
+    },
+    "mannwhitney_robustness": {
+      "sum_gamerounds_mannwhitney_p": 0.05020880772044255,
+      "hodges_lehmann_estimate": 6.371569938323773e-13,
+      "mannwhitney_ci": [
+        6.371569938323773e-13,
+        6.371569938323773e-13
+      ],
+      "family_holm_using_mannwhitney": {
+        "method": "holm",
+        "alpha": 0.05,
+        "labels": [
+          "retention_1",
+          "retention_7",
+          "sum_gamerounds"
+        ],
+        "p_values": [
+          0.07440965529691913,
+          0.001554249975614329,
+          0.05020880772044255
+        ],
+        "adjusted_p_values": [
+          0.1004176154408851,
+          0.004662749926842987,
+          0.1004176154408851
+        ],
+        "reject": [
+          false,
+          true,
+          false
+        ],
+        "raw_reject": [
+          false,
+          true,
+          false
+        ],
+        "n_tests": 3
+      }
+    },
+    "srm_sensitivity_note": "Allocation imbalance is 0.437 pp from the 50% arm share (p=0.0086); conclusions are based on the observed randomised arms and should be read with the SRM caveat."
+  },
+  "power_context": {
+    "target_power": 0.8,
+    "alpha": 0.05,
+    "metrics": {
+      "retention_1": {
+        "baseline": 0.4481879194630872,
+        "n_control": 44700,
+        "n_treatment": 45489,
+        "observed_effect": -0.005905169787341458,
+        "observed_relative_effect": -0.01317565585974656,
+        "mde_absolute": 0.009287475245109903,
+        "mde_relative": 0.02072227929801401,
+        "observed_power_posthoc": 0.43028986329835484
+      },
+      "retention_7": {
+        "baseline": 0.19020134228187918,
+        "n_control": 44700,
+        "n_treatment": 45489,
+        "observed_effect": -0.008201298315205913,
+        "observed_relative_effect": -0.043119034896460184,
+        "mde_absolute": 0.007376544113975973,
+        "mde_relative": 0.03878281838328935,
+        "observed_power_posthoc": 0.8857246953125647
+      },
+      "sum_gamerounds": {
+        "baseline": 52.45626398210291,
+        "n_control": 44700,
+        "n_treatment": 45489,
+        "observed_effect": -1.157488453953249,
+        "observed_relative_effect": -0.022065781397397313,
+        "mde_absolute": 3.639334938430321,
+        "mde_relative": 0.06937846240197344,
+        "observed_power_posthoc": 0.14351114991719002
+      }
+    }
+  },
+  "recommendation": "Do not ship gate_40; keep the gate at level 30 (gate_30). Moving the gate to level 40 shows statistically significant harm after Holm correction across the three-metric family on: retention_7 -0.82 pp (control 19.02% vs treatment 18.20%; raw p=0.0016, Holm p=0.0047). 1-day retention changed by -0.59 pp (Holm p=0.1488), and 7-day retention changed by -0.82 pp (Holm p=0.0047). The sign of the retention effects and the robustness checks support keeping the current gate at level 30. SRM caveat: the allocation check flags a sample-ratio mismatch (chi-square=6.90, p=0.0086; observed gate_40 share 50.437% vs expected 50.0%, a 0.437 pp arm-share deviation). The imbalance is small but statistically detectable, so before any final product decision we recommend auditing assignment/logging pipelines and, if the decision is close, re-running the experiment; the direction of the retention result is treated with this caveat.",
+  "decision": {
+    "ship_gate_40": false,
+    "recommended_arm": "gate_30",
+    "rule": "Ship treatment only if no primary retention metric shows statistically significant harm after Holm correction, all primary retention point estimates are non-negative, and at least one shows a significant positive lift after Holm correction.",
+    "harm_metrics": [
+      "retention_7"
+    ],
+    "gain_metrics": [],
+    "all_primary_retention_non_negative": false,
+    "srm_flagged": true
+  },
+  "caveats": [
+    "SRM caveat: the allocation check flags a sample-ratio mismatch (chi-square=6.90, p=0.0086; observed gate_40 share 50.437% vs expected 50.0%, a 0.437 pp arm-share deviation). The imbalance is small but statistically detectable, so before any final product decision we recommend auditing assignment/logging pipelines and, if the decision is close, re-running the experiment; the direction of the retention result is treated with this caveat.",
+    "sum_gamerounds is heavily right-skewed (median far below the mean, with a single extreme outlier in gate_30 documented in results/cookie_cats.json); mean-difference inference relies on Welch + bootstrap and is checked with Mann-Whitney and outlier exclusion.",
+    "CUPED and ratio metrics are not applicable to this public dataset (no pre-experiment covariate or per-user denominator is released); analysis uses user-level outcomes only.",
+    "The dataset covers 14 days post-install and a single gate placement; it does not include monetisation or long-term retention beyond day 7."
+  ]
+}

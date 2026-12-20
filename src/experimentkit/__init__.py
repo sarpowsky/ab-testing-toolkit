@@ -69,6 +69,7 @@ from .stats import (
     power_for_observed,
     two_proportion_test,
     two_sample_mean_test,
+    wilson_interval,
 )
 
 __all__ = [
@@ -99,6 +100,7 @@ __all__ = [
     "two_sample_mean_test",
     "bootstrap_ci",
     "power_for_observed",
+    "wilson_interval",
     # sequential
     "SequentialBoundaries",
     "InterimResult",
