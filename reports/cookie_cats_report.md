@@ -1,11 +1,11 @@
 # Cookie Cats A/B Test — Stakeholder Readout
 
 **Experiment:** moving the first progression gate from level 30 (`gate_30`, control) to level 40 (`gate_40`, treatment) in the mobile puzzle game *Cookie Cats* (Tactile Games).  
-**Dataset:** 90,189 users (`gate_30` = 44,700, `gate_40` = 45,489); generated from `results/cookie_cats.json` (pipeline commit `94d382a0531b`, 2026-12-20T20:00:14.230066+00:00, seed 42).
+**Dataset:** 90,189 users (`gate_30` = 44,700, `gate_40` = 45,489); generated from `results/cookie_cats.json` (pipeline commit `474c1892b8ec`, 2026-12-20T20:23:25.542716+00:00, seed 42).
 
-## Recommendation: DO NOT SHIP gate_40 — keep gate_30
+## Recommendation: DO NOT SHIP gate_40 — keep gate_30 (conditional on SRM audit)
 
-Do not ship gate_40; keep the gate at level 30 (gate_30). Moving the gate to level 40 shows statistically significant harm after Holm correction across the three-metric family on: retention_7 -0.82 pp (control 19.02% vs treatment 18.20%; raw p=0.0016, Holm p=0.0047). 1-day retention changed by -0.59 pp (Holm p=0.1488), and 7-day retention changed by -0.82 pp (Holm p=0.0047). The sign of the retention effects and the robustness checks support keeping the current gate at level 30. SRM caveat: the allocation check flags a sample-ratio mismatch (chi-square=6.90, p=0.0086; observed gate_40 share 50.437% vs expected 50.0%, a 0.437 pp arm-share deviation). The imbalance is small but statistically detectable, so before any final product decision we recommend auditing assignment/logging pipelines and, if the decision is close, re-running the experiment; the direction of the retention result is treated with this caveat.
+Do not ship gate_40 based on this readout; keep the current gate at level 30 (gate_30). After Holm correction across the three-metric family, retention_7 -0.82 pp (Holm p=0.0047) shows statistically significant harm to retention. Other primary retention metric(s): retention_1 -0.59 pp (Holm p=0.1488). The negative retention point estimates support keeping the current gate. SRM caveat (recommendation is conditional on an assignment/logging audit): the allocation check flags a sample-ratio mismatch (chi-square=6.90, p=0.0086; observed gate_40 share 50.437% vs expected 50.0%, a 0.437 pp arm-share deviation). The imbalance is small but statistically detectable; audit assignment/logging pipelines before acting on this result, and re-run the experiment if the audit finds a problem.
 
 ### Executive summary
 
@@ -50,7 +50,7 @@ We test observed arm counts against the intended 50/50 allocation with Pearson's
 
 - **retention_1:** Newcombe hybrid-Wilson 95% CI for difference [-1.24, +0.06] pp; Fisher exact p = 0.0747; relative-lift 95% CI [-2.74%, +0.13%].
 - **retention_7:** Newcombe 95% CI [-1.33, -0.31] pp; Fisher exact p = 0.0016; relative-lift 95% CI [-6.89%, -1.66%].
-- **sum_gamerounds:** Welch t = -0.885, df = 58595.5, 95% CI [-3.72, +1.40] rounds; bootstrap 95% CI [-3.96, +1.03] (2000 resamples, seed 42); Mann–Whitney p = 0.0502, Hodges–Lehmann shift = +0.000 rounds (CI +0.00 to +0.00; the shift/CI center on zero because most users play zero rounds in both arms, so the rank test is driven by the shape of the right tail while the mean difference is driven by heavy-round users).
+- **sum_gamerounds:** Welch t = -0.885, df = 58595.5, 95% CI [-3.72, +1.40] rounds; bootstrap 95% CI [-3.96, +1.03] (2000 resamples, seed 42); Mann–Whitney p = 0.0502, Hodges–Lehmann shift = +0.000 rounds (CI +0.00 to +0.00; the Hodges–Lehmann median shift is 0 because `sum_gamerounds` is integer-valued with heavy ties, so the rank test is a distributional robustness check and does not estimate the mean difference).
 
 ![Cookie Cats retention CIs](../figures/cookie_cats_retention_ci.png)
 
@@ -84,7 +84,7 @@ Conclusion direction unchanged: **yes**; raw significance unchanged: **yes**.
 ### 5.2 Non-parametric and SRM robustness
 
 - Mann–Whitney U test for `sum_gamerounds`: p = 0.0502; Hodges–Lehmann shift = +0.000 rounds. Holm family using Mann–Whitney p for gamerounds rejects: `retention_7`.
-- SRM caveat: allocation imbalance is 0.437 pp from the 50% arm share (χ²=6.90, p=0.0086); recommendation is reported with this caveat and an assignment/logging audit is advised.
+- The SRM flag and its implications for interpretation are discussed in Section 2 and carried into the recommendation as an explicit condition for acting on the result.
 
 ## 6. Power and minimum detectable effect context
 
@@ -102,12 +102,10 @@ At the observed sample sizes (~44,700 vs 45,489 users per arm), α = 0.05, and 8
 
 ## 7. Limitations and assumptions
 
-- SRM caveat: the allocation check flags a sample-ratio mismatch (chi-square=6.90, p=0.0086; observed gate_40 share 50.437% vs expected 50.0%, a 0.437 pp arm-share deviation). The imbalance is small but statistically detectable, so before any final product decision we recommend auditing assignment/logging pipelines and, if the decision is close, re-running the experiment; the direction of the retention result is treated with this caveat.
 - sum_gamerounds is heavily right-skewed (median far below the mean, with a single extreme outlier in gate_30 documented in results/cookie_cats.json); mean-difference inference relies on Welch + bootstrap and is checked with Mann-Whitney and outlier exclusion.
 - CUPED and ratio metrics are not applicable to this public dataset (no pre-experiment covariate or per-user denominator is released); analysis uses user-level outcomes only.
 - The dataset covers 14 days post-install and a single gate placement; it does not include monetisation or long-term retention beyond day 7.
-- Randomisation is assumed at the user level and independent across users; the SRM check flags a small imbalance so this assumption is audited, not silently assumed perfect.
-- Outcomes are limited to the released 14-day window (`retention_1`, `retention_7`, `sum_gamerounds`); no revenue, session or pre-period covariate fields are available, so CUPED and ratio-metric delta inference are not used in this case study (they are validated separately in the Monte Carlo harness).
+- Randomisation is assumed at the user level and independent across users; the allocation-check result is reported in Section 2 rather than silently assumed perfect.
 - Multiple-testing correction covers the three pre-declared primary metrics; subgroup or post-hoc slices are not tested to avoid data dredging.
 
 ## 8. Methodology, reproducibility and source

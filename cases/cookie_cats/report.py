@@ -320,7 +320,12 @@ def render_markdown(
     mw = sens["mannwhitney_robustness"]
     outlier_det = out["outlier_detection"]
 
-    decision_label = "SHIP gate_40" if dec["ship_gate_40"] else "DO NOT SHIP gate_40 — keep gate_30"
+    if dec["ship_gate_40"]:
+        decision_label = "SHIP gate_40"
+    elif dec.get("conditional_on_srm_audit", False):
+        decision_label = "DO NOT SHIP gate_40 — keep gate_30 (conditional on SRM audit)"
+    else:
+        decision_label = "DO NOT SHIP gate_40 — keep gate_30"
     lines: list[str] = []
     lines.append("# Cookie Cats A/B Test — Stakeholder Readout")
     lines.append("")
@@ -475,9 +480,9 @@ def render_markdown(
         f"({boot.get('reps', 'n/a')} resamples, seed {boot.get('seed', 'n/a')}); Mann–Whitney "
         f"p = {sg['mannwhitney_p_value']:.4f}, Hodges–Lehmann shift = "
         f"{sg['hodges_lehmann_estimate']:+.3f} rounds (CI {sg['mannwhitney_ci'][0]:+.2f} to "
-        f"{sg['mannwhitney_ci'][1]:+.2f}; the shift/CI center on zero because most users "
-        "play zero rounds in both arms, so the rank test is driven by the shape of the "
-        "right tail while the mean difference is driven by heavy-round users)."
+        f"{sg['mannwhitney_ci'][1]:+.2f}; the Hodges–Lehmann median shift is 0 because "
+        "`sum_gamerounds` is integer-valued with heavy ties, so the rank test is a "
+        "distributional robustness check and does not estimate the mean difference)."
     )
     lines.append("")
     lines.append(f"![Cookie Cats retention CIs]({links['retention_ci']})")
@@ -564,9 +569,8 @@ def render_markdown(
         + "."
     )
     lines.append(
-        f"- SRM caveat: allocation imbalance is {srm_b['max_arm_share_deviation_pp']:.3f} pp from "
-        f"the 50% arm share (χ²={srm_b['chi2_stat']:.2f}, p={srm_b['p_value']:.4f}); "
-        "recommendation is reported with this caveat and an assignment/logging audit is advised."
+        "- The SRM flag and its implications for interpretation are discussed in Section 2 and "
+        "carried into the recommendation as an explicit condition for acting on the result."
     )
     lines.append("")
     lines.append("## 6. Power and minimum detectable effect context")
@@ -608,16 +612,13 @@ def render_markdown(
     lines.append("## 7. Limitations and assumptions")
     lines.append("")
     for c in results["caveats"]:
+        # SRM caveat is already presented in full in Section 2 and the recommendation.
+        if c.startswith("SRM "):
+            continue
         lines.append(f"- {c}")
     lines.append(
-        "- Randomisation is assumed at the user level and independent across users; the SRM "
-        "check flags a small imbalance so this assumption is audited, not silently assumed perfect."
-    )
-    lines.append(
-        "- Outcomes are limited to the released 14-day window (`retention_1`, `retention_7`, "
-        "`sum_gamerounds`); no revenue, session or pre-period covariate fields are available, "
-        "so CUPED and ratio-metric delta inference are not used in this case study (they are "
-        "validated separately in the Monte Carlo harness)."
+        "- Randomisation is assumed at the user level and independent across users; the "
+        "allocation-check result is reported in Section 2 rather than silently assumed perfect."
     )
     lines.append(
         "- Multiple-testing correction covers the three pre-declared primary metrics; subgroup "

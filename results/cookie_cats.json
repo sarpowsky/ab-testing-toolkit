@@ -1,7 +1,7 @@
 {
   "run": {
-    "git_sha": "94d382a0531b0605e00bfd718957ccf050bedcaa",
-    "timestamp": "2026-12-20T20:00:14.230066+00:00",
+    "git_sha": "474c1892b8ec97dbc36986dbdca933adaad3bbe4",
+    "timestamp": "2026-12-20T20:23:25.542716+00:00",
     "seed": 42,
     "library_version": "1.0.0",
     "python": "3.12.1",
@@ -9,7 +9,7 @@
     "config_sha256": "fc2846394482d7e2b47dceff17b2b68578e4dbb58a72af255abda3713010a9f8",
     "data_file": "data/cookie_cats.csv",
     "data_sha256": "5ab54d761fbddcd50de7b88e4eaf7837cba4569474f50c043a4d17ee342c46bd",
-    "runtime_seconds": 2.0050564409975777
+    "runtime_seconds": 2.2848443200055044
   },
   "dataset": {
     "name": "cookie_cats",
@@ -536,7 +536,7 @@
       }
     }
   },
-  "recommendation": "Do not ship gate_40; keep the gate at level 30 (gate_30). Moving the gate to level 40 shows statistically significant harm after Holm correction across the three-metric family on: retention_7 -0.82 pp (control 19.02% vs treatment 18.20%; raw p=0.0016, Holm p=0.0047). 1-day retention changed by -0.59 pp (Holm p=0.1488), and 7-day retention changed by -0.82 pp (Holm p=0.0047). The sign of the retention effects and the robustness checks support keeping the current gate at level 30. SRM caveat: the allocation check flags a sample-ratio mismatch (chi-square=6.90, p=0.0086; observed gate_40 share 50.437% vs expected 50.0%, a 0.437 pp arm-share deviation). The imbalance is small but statistically detectable, so before any final product decision we recommend auditing assignment/logging pipelines and, if the decision is close, re-running the experiment; the direction of the retention result is treated with this caveat.",
+  "recommendation": "Do not ship gate_40 based on this readout; keep the current gate at level 30 (gate_30). After Holm correction across the three-metric family, retention_7 -0.82 pp (Holm p=0.0047) shows statistically significant harm to retention. Other primary retention metric(s): retention_1 -0.59 pp (Holm p=0.1488). The negative retention point estimates support keeping the current gate. SRM caveat (recommendation is conditional on an assignment/logging audit): the allocation check flags a sample-ratio mismatch (chi-square=6.90, p=0.0086; observed gate_40 share 50.437% vs expected 50.0%, a 0.437 pp arm-share deviation). The imbalance is small but statistically detectable; audit assignment/logging pipelines before acting on this result, and re-run the experiment if the audit finds a problem.",
   "decision": {
     "ship_gate_40": false,
     "recommended_arm": "gate_30",
@@ -546,10 +546,11 @@
     ],
     "gain_metrics": [],
     "all_primary_retention_non_negative": false,
-    "srm_flagged": true
+    "srm_flagged": true,
+    "conditional_on_srm_audit": true
   },
   "caveats": [
-    "SRM caveat: the allocation check flags a sample-ratio mismatch (chi-square=6.90, p=0.0086; observed gate_40 share 50.437% vs expected 50.0%, a 0.437 pp arm-share deviation). The imbalance is small but statistically detectable, so before any final product decision we recommend auditing assignment/logging pipelines and, if the decision is close, re-running the experiment; the direction of the retention result is treated with this caveat.",
+    "SRM caveat (recommendation is conditional on an assignment/logging audit): the allocation check flags a sample-ratio mismatch (chi-square=6.90, p=0.0086; observed gate_40 share 50.437% vs expected 50.0%, a 0.437 pp arm-share deviation). The imbalance is small but statistically detectable; audit assignment/logging pipelines before acting on this result, and re-run the experiment if the audit finds a problem.",
     "sum_gamerounds is heavily right-skewed (median far below the mean, with a single extreme outlier in gate_30 documented in results/cookie_cats.json); mean-difference inference relies on Welch + bootstrap and is checked with Mann-Whitney and outlier exclusion.",
     "CUPED and ratio metrics are not applicable to this public dataset (no pre-experiment covariate or per-user denominator is released); analysis uses user-level outcomes only.",
     "The dataset covers 14 days post-install and a single gate placement; it does not include monetisation or long-term retention beyond day 7."
