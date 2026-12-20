@@ -2,20 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, fields
+from dataclasses import asdict, dataclass
 from typing import Any
-
-
-class ResultMixin:
-    """Mixin adding dictionary conversion to result dataclasses."""
-
-    def to_dict(self) -> dict[str, Any]:
-        """Return the result as a plain, JSON-serialisable dictionary.
-
-        NumPy scalars and arrays are converted to Python built-ins.
-        """
-        raw = asdict(self)  # type: ignore[call-overload]
-        return {key: _to_builtin(value) for key, value in raw.items()}
 
 
 def _to_builtin(value: Any) -> Any:
@@ -35,9 +23,19 @@ def _to_builtin(value: Any) -> Any:
     return value
 
 
+def dataclass_to_dict(obj: Any) -> dict[str, Any]:
+    """Recursively convert a (possibly nested) result dataclass to built-ins."""
+    return {k: _to_builtin(v) for k, v in asdict(obj).items()}
+
+
+class ResultMixin:
+    """Mixin adding dictionary conversion to result dataclasses."""
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return the result as a plain, JSON-serialisable dictionary."""
+        return dataclass_to_dict(self)
+
+
 @dataclass
 class BaseResult(ResultMixin):
     """Base dataclass for public results."""
-
-    def to_dict(self) -> dict[str, Any]:
-        return {f.name: _to_builtin(getattr(self, f.name)) for f in fields(self)}
