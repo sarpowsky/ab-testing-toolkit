@@ -16,6 +16,16 @@ from __future__ import annotations
 
 __version__ = "1.0.0"
 
-from . import multiplicity, power, sequential, srm, stats
+from . import bayesian, cuped, multiplicity, power, ratio, sequential, srm, stats
 
-__all__ = ["__version__", "multiplicity", "power", "sequential", "srm", "stats"]
+__all__ = [
+    "__version__",
+    "bayesian",
+    "cuped",
+    "multiplicity",
+    "power",
+    "ratio",
+    "sequential",
+    "srm",
+    "stats",
+]

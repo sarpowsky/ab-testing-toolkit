@@ -376,6 +376,7 @@ def bootstrap_ci(
     reps: int = 2000,
     seed: int = 42,
     alpha: float = 0.05,
+    paired: bool = False,
 ) -> BootstrapCIResult:
     """Non-parametric percentile bootstrap CI for an arbitrary statistic.
 
@@ -386,13 +387,18 @@ def bootstrap_ci(
         arrays, called as ``stat_fn(*samples)``; if ``data`` is a single array,
         called as ``stat_fn(sample)``.
     data : array-like or sequence of array-likes
-        One sample or a sequence of independent samples (resampled separately).
+        One sample or a sequence of samples.
     reps : int, default 2000
         Number of bootstrap resamples.
     seed : int, default 42
         Seed for the deterministic RNG (``numpy.random.default_rng``).
     alpha : float, default 0.05
         CI level is ``1 − alpha`` (percentile method).
+    paired : bool, default False
+        When ``data`` holds multiple arrays: if True, resample the same row
+        indices across all arrays (paired/unit-level data such as a ratio
+        metric ``(y_i, x_i)``); if False, resample each array independently
+        (independent samples).
 
     Returns
     -------
@@ -416,9 +422,15 @@ def bootstrap_ci(
         if any(s.size == 0 for s in samples):
             raise ValueError("samples must be non-empty")
         estimate = float(stat_fn(*samples))
+        if paired and len({s.shape[0] for s in samples}) != 1:
+            raise ValueError("paired resampling requires equal-length arrays")
         boots = np.empty(reps, dtype=float)
         for b in range(reps):
-            resampled = [s[rng.integers(0, s.shape[0], size=s.shape[0])] for s in samples]
+            if paired:
+                idx = rng.integers(0, samples[0].shape[0], size=samples[0].shape[0])
+                resampled = [s[idx] for s in samples]
+            else:
+                resampled = [s[rng.integers(0, s.shape[0], size=s.shape[0])] for s in samples]
             boots[b] = float(stat_fn(*resampled))
     else:
         sample = np.asarray(data)
