@@ -53,7 +53,9 @@ __all__ = [
     "DeltaRatioResult",
     "RatioABResult",
     "delta_method_ratio",
+    "delta_method_ratio_from_summary",
     "ratio_ab_test",
+    "ratio_ab_test_from_summary",
 ]
 
 
@@ -178,34 +180,76 @@ def delta_method_ratio(
     )
 
 
-def ratio_ab_test(
-    y_t: Sequence[float] | np.ndarray,
-    x_t: Sequence[float] | np.ndarray,
-    y_c: Sequence[float] | np.ndarray,
-    x_c: Sequence[float] | np.ndarray,
+def delta_method_ratio_from_summary(
+    n: int,
+    mean_x: float,
+    mean_y: float,
+    var_x: float,
+    var_y: float,
+    cov_xy: float,
     alpha: float = 0.05,
-) -> RatioABResult:
-    """Compare ratio metrics across treatment and control arms via delta method.
+) -> DeltaRatioResult:
+    """Delta-method ratio estimate and CI from arm-level summary statistics.
 
     Parameters
     ----------
-    y_t, x_t : array-like
-        Treatment-arm numerator and denominator per unit.
-    y_c, x_c : array-like
-        Control-arm numerator and denominator per unit.
+    n : int
+        Number of units in the arm.
+    mean_x, mean_y : float
+        Sample means ``x̄``, ``ȳ`` (``mean_x > 0``).
+    var_x, var_y, cov_xy : float
+        Sample variance/covariance with ``ddof=1``.
     alpha : float, default 0.05
-        Significance level; CIs cover ``1 − alpha``.
+        Confidence level ``1 − alpha``.
 
-    Returns
-    -------
-    RatioABResult
-        Per-arm estimates, absolute difference ``R_t − R_c`` with SE/CI/z-test
-        p-value, relative lift with log-delta CI, and per-arm results.
+    Notes
+    -----
+    Uses the same variance formula as :func:`delta_method_ratio`:
+    ``Var(R̂) = (var_y + R̂² var_x − 2 R̂ cov_xy) / (n x̄²)``.
     """
     if not 0 < alpha < 1:
         raise ValueError(f"alpha must be in (0, 1), got {alpha}")
-    t_res = delta_method_ratio(y_t, x_t, alpha=alpha)
-    c_res = delta_method_ratio(y_c, x_c, alpha=alpha)
+    if n < 2:
+        raise ValueError("need at least two observations")
+    if not np.all(np.isfinite([mean_x, mean_y, var_x, var_y, cov_xy])):
+        raise ValueError("summary statistics must be finite")
+    if mean_x <= 0:
+        raise ValueError("mean of x must be positive (E[X] > 0 required)")
+    if var_x < 0 or var_y < 0:
+        raise ValueError("variances must be non-negative")
+    ratio_val = float(mean_y) / float(mean_x)
+    var_ratio = (
+        float(var_y)
+        + ratio_val**2 * float(var_x)
+        - 2 * ratio_val * float(cov_xy)
+    ) / (int(n) * float(mean_x) ** 2)
+    var_ratio = max(float(var_ratio), 0.0)
+    se = float(np.sqrt(var_ratio))
+    z_crit = float(stats.norm.ppf(1 - alpha / 2))
+    warning = None
+    if n < 30:
+        warning = "Small sample (n < 30); delta-method normal approximation may be poor."
+    return DeltaRatioResult(
+        n=int(n),
+        estimate=ratio_val,
+        se=se,
+        variance=var_ratio,
+        ci_lower=float(ratio_val - z_crit * se),
+        ci_upper=float(ratio_val + z_crit * se),
+        alpha=float(alpha),
+        mean_x=float(mean_x),
+        mean_y=float(mean_y),
+        sum_y=float(mean_y) * int(n),
+        sum_x=float(mean_x) * int(n),
+        linearized_se=se,
+        warning=warning,
+    )
+
+
+def _ratio_ab_from_arm_results(
+    t_res: DeltaRatioResult, c_res: DeltaRatioResult, alpha: float
+) -> RatioABResult:
+    """Combine two single-arm delta-method results into an A/B comparison."""
     diff = t_res.estimate - c_res.estimate
     se = float(np.sqrt(t_res.variance + c_res.variance))
     if se > 0:
@@ -243,7 +287,7 @@ def ratio_ab_test(
         diff=float(diff),
         se=se,
         z_stat=z_stat,
-        p_value=p_value,
+        p_value=float(p_value),
         alpha=float(alpha),
         ci_lower=float(ci_lo),
         ci_upper=float(ci_hi),
@@ -253,3 +297,64 @@ def ratio_ab_test(
         treatment=t_res,
         control=c_res,
     )
+
+
+def ratio_ab_test_from_summary(
+    n_t: int,
+    mean_x_t: float,
+    mean_y_t: float,
+    var_x_t: float,
+    var_y_t: float,
+    cov_xy_t: float,
+    n_c: int,
+    mean_x_c: float,
+    mean_y_c: float,
+    var_x_c: float,
+    var_y_c: float,
+    cov_xy_c: float,
+    alpha: float = 0.05,
+) -> RatioABResult:
+    """Two-arm ratio comparison from arm-level summary statistics.
+
+    See :func:`delta_method_ratio_from_summary` for parameter definitions.
+    """
+    if not 0 < alpha < 1:
+        raise ValueError(f"alpha must be in (0, 1), got {alpha}")
+    t_res = delta_method_ratio_from_summary(
+        n_t, mean_x_t, mean_y_t, var_x_t, var_y_t, cov_xy_t, alpha=alpha
+    )
+    c_res = delta_method_ratio_from_summary(
+        n_c, mean_x_c, mean_y_c, var_x_c, var_y_c, cov_xy_c, alpha=alpha
+    )
+    return _ratio_ab_from_arm_results(t_res, c_res, alpha)
+
+
+def ratio_ab_test(
+    y_t: Sequence[float] | np.ndarray,
+    x_t: Sequence[float] | np.ndarray,
+    y_c: Sequence[float] | np.ndarray,
+    x_c: Sequence[float] | np.ndarray,
+    alpha: float = 0.05,
+) -> RatioABResult:
+    """Compare ratio metrics across treatment and control arms via delta method.
+
+    Parameters
+    ----------
+    y_t, x_t : array-like
+        Treatment-arm numerator and denominator per unit.
+    y_c, x_c : array-like
+        Control-arm numerator and denominator per unit.
+    alpha : float, default 0.05
+        Significance level; CIs cover ``1 − alpha``.
+
+    Returns
+    -------
+    RatioABResult
+        Per-arm estimates, absolute difference ``R_t − R_c`` with SE/CI/z-test
+        p-value, relative lift with log-delta CI, and per-arm results.
+    """
+    if not 0 < alpha < 1:
+        raise ValueError(f"alpha must be in (0, 1), got {alpha}")
+    t_res = delta_method_ratio(y_t, x_t, alpha=alpha)
+    c_res = delta_method_ratio(y_c, x_c, alpha=alpha)
+    return _ratio_ab_from_arm_results(t_res, c_res, alpha)

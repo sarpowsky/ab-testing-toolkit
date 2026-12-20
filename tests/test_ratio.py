@@ -114,3 +114,33 @@ def test_ratio_ab_to_dict():
     d = ratio.ratio_ab_test(y_t, x_t, y_c, x_c).to_dict()
     assert isinstance(d["diff"], float)
     assert isinstance(d["treatment"]["estimate"], float)
+
+
+def test_ratio_from_summary_matches_raw_arrays():
+    rng = np.random.default_rng(5)
+    y_t, x_t = _ratio_data(rng, 250, lift=1.05)
+    y_c, x_c = _ratio_data(rng, 300)
+    raw = ratio.ratio_ab_test(y_t, x_t, y_c, x_c, alpha=0.05)
+    summary = ratio.ratio_ab_test_from_summary(
+        n_t=len(y_t),
+        mean_x_t=float(x_t.mean()),
+        mean_y_t=float(y_t.mean()),
+        var_x_t=float(x_t.var(ddof=1)),
+        var_y_t=float(y_t.var(ddof=1)),
+        cov_xy_t=float(np.cov(x_t, y_t, ddof=1)[0, 1]),
+        n_c=len(y_c),
+        mean_x_c=float(x_c.mean()),
+        mean_y_c=float(y_c.mean()),
+        var_x_c=float(x_c.var(ddof=1)),
+        var_y_c=float(y_c.var(ddof=1)),
+        cov_xy_c=float(np.cov(x_c, y_c, ddof=1)[0, 1]),
+        alpha=0.05,
+    )
+    assert summary.estimate_treatment == pytest.approx(raw.estimate_treatment)
+    assert summary.estimate_control == pytest.approx(raw.estimate_control)
+    assert summary.diff == pytest.approx(raw.diff)
+    assert summary.se == pytest.approx(raw.se)
+    assert summary.p_value == pytest.approx(raw.p_value)
+    assert summary.relative_lift == pytest.approx(raw.relative_lift)
+    with pytest.raises(ValueError):
+        ratio.delta_method_ratio_from_summary(10, 0.0, 1.0, 1.0, 1.0, 0.0)
